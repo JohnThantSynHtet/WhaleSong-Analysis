@@ -1,0 +1,279 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Whalesong HTTP analysis v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "status",
+    "complete"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "recording_id",
+        "primary_class_ids",
+        "class_labels",
+        "score_semantics",
+        "boundary_kind",
+        "event_order",
+        "prediction_run",
+        "detection_run",
+        "detections",
+        "other_detections",
+        "predictions"
+      ],
+      "properties": {
+        "status": {
+          "const": "complete"
+        },
+        "complete": {
+          "const": true
+        },
+        "recording_id": {
+          "type": "string"
+        },
+        "primary_class_ids": {
+          "const": [
+            "Oo",
+            "Bm"
+          ]
+        },
+        "class_labels": {
+          "type": "object",
+          "minProperties": 12
+        },
+        "score_semantics": {
+          "const": "uncalibrated sigmoid scores"
+        },
+        "boundary_kind": {
+          "const": "window_derived"
+        },
+        "event_order": {
+          "const": "finalization"
+        },
+        "prediction_run": {
+          "allOf": [
+            {
+              "$ref": "prediction-v1.schema.json#/$defs/run"
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "complete"
+                },
+                "error": {
+                  "type": "null"
+                },
+                "expected_windows": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "prepared_audio": {
+                  "properties": {
+                    "status": {
+                      "const": "complete"
+                    },
+                    "complete": {
+                      "const": true
+                    },
+                    "total_source_frames": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "source_end_frame": {
+                      "minimum": 1
+                    },
+                    "windows_prepared": {
+                      "minimum": 1
+                    }
+                  }
+                },
+                "inference": {
+                  "properties": {
+                    "complete": {
+                      "const": true
+                    },
+                    "windows_succeeded": {
+                      "minimum": 1
+                    },
+                    "source_end_frame": {
+                      "minimum": 1
+                    },
+                    "audio_seconds": {
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                },
+                "publication": {
+                  "properties": {
+                    "complete": {
+                      "const": true
+                    },
+                    "file": {
+                      "const": "predictions.jsonl"
+                    },
+                    "rows_written": {
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "detection_run": {
+          "allOf": [
+            {
+              "$ref": "detection-v1.schema.json#/$defs/run"
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "complete"
+                },
+                "complete": {
+                  "const": true
+                },
+                "input_complete": {
+                  "const": true
+                },
+                "error": {
+                  "type": "null"
+                },
+                "input": {
+                  "properties": {
+                    "status": {
+                      "const": "complete"
+                    }
+                  }
+                },
+                "coverage": {
+                  "properties": {
+                    "rows_read": {
+                      "minimum": 1
+                    },
+                    "source_end_frame": {
+                      "minimum": 1
+                    },
+                    "source_sample_rate": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                },
+                "publication": {
+                  "properties": {
+                    "file": {
+                      "const": "events.jsonl"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "predictions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "prediction-v1.schema.json#/$defs/prediction"
+          }
+        },
+        "detections": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "detection-v1.schema.json#/$defs/event"
+              },
+              {
+                "properties": {
+                  "input_complete": {
+                    "const": true
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "other_detections": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "detection-v1.schema.json#/$defs/event"
+              },
+              {
+                "properties": {
+                  "input_complete": {
+                    "const": true
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "error",
+        "coverage"
+      ],
+      "properties": {
+        "status": {
+          "const": "failed"
+        },
+        "complete": {
+          "const": false
+        },
+        "error": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        },
+        "coverage": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "prepared_audio",
+                "inference",
+                "publication"
+              ],
+              "properties": {
+                "prepared_audio": {
+                  "$ref": "prediction-v1.schema.json#/$defs/run/properties/prepared_audio"
+                },
+                "inference": {
+                  "$ref": "prediction-v1.schema.json#/$defs/run/properties/inference"
+                },
+                "publication": {
+                  "$ref": "prediction-v1.schema.json#/$defs/run/properties/publication"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

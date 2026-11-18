@@ -1,0 +1,69 @@
+<html lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Please sign in</title>
+    <link href="/assets/css/default-ui.css" rel="stylesheet">
+</head>
+<body>
+<div class="content">
+    <form class="default-form" method="post" th:action="@{/login}">
+        <img src="/assets/images/icons/whale.svg" class="logo" width="64" height="64" alt="Whalesong logo">
+
+        <h2>Please sign in</h2>
+
+        <div th:classappend="${param.error != null ? 'error-message' : ''}" th:if="${param.error}">
+            Invalid username and password.</div>
+        <div th:if="${param.logout}">
+            You have been logged out.</div>
+
+        <p>
+            <label for="username" class="screenreader">Username</label>
+            <input type="text" id="username" name="username" placeholder="Username" required="">
+        </p>
+
+        <p>
+            <label for="password" class="screenreader">Password</label>
+            <input type="password" id="password" name="password" placeholder="Password" required="">
+        </p>
+
+        <button type="submit" class="primary">Login</button>
+
+        <hr>
+
+        <p>
+            <button onclick="signIn('admin', 'whalesong')" type="button">
+                Sign in as Admin
+            </button>
+        </p>
+
+        <p>
+            <button onclick="signIn('researcher', 'whalesong')" type="button">
+                Sign in as Researcher
+            </button>
+        </p>
+
+        <hr>
+
+        <p>
+            Don't have an account? <a href="/register">Register</a>
+        </p>
+    </form>
+
+    <script>
+        function signIn(username, password) {
+            const form = document.querySelector("form");
+            const usernameField = document.getElementById("username");
+            const passwordField = document.getElementById("password");
+
+            usernameField.value = username;
+            passwordField.value = password;
+
+            form.submit();
+        }
+    </script>
+
+</div>
+
+</body></html>

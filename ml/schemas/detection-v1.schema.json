@@ -1,0 +1,769 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Whalesong candidate detections v1",
+  "description": "Window-derived review candidates, not exact call boundaries. See docs/audio-analysis.md.",
+  "$defs": {
+    "event": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "record_type": {
+          "const": "event"
+        },
+        "status": {
+          "const": "candidate"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "recording_id": {
+          "type": "string"
+        },
+        "class_id": {
+          "enum": [
+            "Oo",
+            "Mn",
+            "Eg",
+            "Be",
+            "Upcall",
+            "Bp",
+            "Call",
+            "Gunshot",
+            "Echolocation",
+            "Bm",
+            "Whistle",
+            "Ba"
+          ]
+        },
+        "class_label": {
+          "type": "string"
+        },
+        "source_start_frame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_end_frame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_sample_rate": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "start_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "end_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "first_window": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "last_window": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "supporting_windows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "channel_policy": {
+          "enum": [
+            "select",
+            "mean"
+          ]
+        },
+        "selected_channel": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "model": {
+          "type": "object",
+          "properties": {
+            "handle": {
+              "type": "string"
+            },
+            "artifact_sha256": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "handle",
+            "artifact_sha256"
+          ]
+        },
+        "boundary_kind": {
+          "const": "window_derived"
+        },
+        "input_complete": {
+          "type": "boolean"
+        },
+        "potentially_truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_type",
+        "status",
+        "event_id",
+        "recording_id",
+        "class_id",
+        "class_label",
+        "source_start_frame",
+        "source_end_frame",
+        "source_sample_rate",
+        "start_seconds",
+        "end_seconds",
+        "first_window",
+        "last_window",
+        "supporting_windows",
+        "max_score",
+        "threshold",
+        "channel_policy",
+        "selected_channel",
+        "model",
+        "boundary_kind",
+        "input_complete",
+        "potentially_truncated"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "class_id": {
+                "const": "Oo"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "class_label": {
+                "const": "Orca"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "class_id": {
+                "const": "Mn"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "class_label": {
+                "const": "Humpback whale"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "class_id": {
+                "const": "Eg"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "class_label": {
+                "const": "North Atlantic right whale"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "class_id": {
+                "const": "Be"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "class_label": {
+                "const": "Bryde's whale"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "class_id": {
+                "const": "Upcall"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "class_label": {
+                "const": "North Pacific right whale upcall"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "class_id": {
+                "const": "Bp"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "class_label": {
+                "const": "Fin whale"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "class_id": {
+                "const": "Call"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "class_label": {
+                "const": "Orca-associated call"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "class_id": {
+                "const": "Gunshot"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "class_label": {
+                "const": "North Pacific right whale gunshot"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "class_id": {
+                "const": "Echolocation"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "class_label": {
+                "const": "Orca-associated echolocation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "class_id": {
+                "const": "Bm"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "class_label": {
+                "const": "Blue whale"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "class_id": {
+                "const": "Whistle"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "class_label": {
+                "const": "Orca-associated whistle"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "class_id": {
+                "const": "Ba"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "class_label": {
+                "const": "Minke whale"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "input_complete": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "potentially_truncated": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "run": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "record_type": {
+          "const": "detection_run"
+        },
+        "status": {
+          "enum": [
+            "running",
+            "complete",
+            "partial",
+            "failed",
+            "interrupted"
+          ]
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "input_complete": {
+          "type": "boolean"
+        },
+        "recording_id": {
+          "type": "string"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "run_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "predictions_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "status": {
+              "enum": [
+                "complete",
+                "failed",
+                "interrupted"
+              ]
+            },
+            "acknowledged_rows": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "run_sha256",
+            "predictions_sha256",
+            "status",
+            "acknowledged_rows"
+          ]
+        },
+        "model": {
+          "type": "object",
+          "properties": {
+            "handle": {
+              "type": "string"
+            },
+            "artifact_sha256": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "handle",
+            "artifact_sha256"
+          ]
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "thresholds": {
+              "type": "object",
+              "properties": {
+                "Oo": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "Mn": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "Eg": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "Be": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "Upcall": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "Bp": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "Call": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "Gunshot": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "Echolocation": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "Bm": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "Whistle": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "Ba": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "Oo",
+                "Mn",
+                "Eg",
+                "Be",
+                "Upcall",
+                "Bp",
+                "Call",
+                "Gunshot",
+                "Echolocation",
+                "Bm",
+                "Whistle",
+                "Ba"
+              ],
+              "additionalProperties": false
+            },
+            "gap_samples": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gap_sample_rate": {
+              "const": 24000
+            },
+            "thresholds_provisional": {
+              "const": true
+            }
+          },
+          "required": [
+            "thresholds",
+            "gap_samples",
+            "gap_sample_rate",
+            "thresholds_provisional"
+          ]
+        },
+        "coverage": {
+          "type": "object",
+          "properties": {
+            "rows_read": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "source_end_frame": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "source_sample_rate": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            }
+          },
+          "required": [
+            "rows_read",
+            "source_end_frame",
+            "source_sample_rate"
+          ]
+        },
+        "publication": {
+          "type": "object",
+          "properties": {
+            "events_written": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "file": {
+              "enum": [
+                "events.jsonl",
+                "events.jsonl.part"
+              ]
+            }
+          },
+          "required": [
+            "events_written",
+            "file"
+          ]
+        },
+        "class_counts": {
+          "type": "object",
+          "properties": {
+            "Oo": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "Mn": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "Eg": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "Be": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "Upcall": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "Bp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "Call": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "Gunshot": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "Echolocation": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "Bm": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "Whistle": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "Ba": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "Oo",
+            "Mn",
+            "Eg",
+            "Be",
+            "Upcall",
+            "Bp",
+            "Call",
+            "Gunshot",
+            "Echolocation",
+            "Bm",
+            "Whistle",
+            "Ba"
+          ],
+          "additionalProperties": false
+        },
+        "order": {
+          "const": "finalization"
+        },
+        "error": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "message"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_type",
+        "status",
+        "complete",
+        "input_complete",
+        "recording_id",
+        "source_sha256",
+        "input",
+        "model",
+        "parameters",
+        "coverage",
+        "publication",
+        "class_counts",
+        "order",
+        "error"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "complete"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "complete": {
+                "const": true
+              },
+              "input_complete": {
+                "const": true
+              },
+              "error": {
+                "type": "null"
+              },
+              "publication": {
+                "properties": {
+                  "file": {
+                    "const": "events.jsonl"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "complete": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "partial"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "input_complete": {
+                "const": false
+              },
+              "error": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/event"
+    },
+    {
+      "$ref": "#/$defs/run"
+    }
+  ]
+}

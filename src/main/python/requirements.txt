@@ -1,0 +1,4 @@
+noisereduce
+scipy
+numpy
+PyInstaller

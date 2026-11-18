@@ -1,0 +1,128 @@
+<html lang="en">
+<head>
+    <title>Index</title>
+
+    <style>
+        .profile-icon {
+            background: #c6e8ff;
+            width: 32px;
+            height: 32px;
+        }
+
+        .user-profile--icon {
+            display: inline-block;
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            padding: 1rem;
+            background-color: #fff;
+            border-radius: 2px;
+            box-shadow: 0 1px 2px #0005;
+        }
+
+        .dropdown-content--show {
+            display: block;
+        }
+
+        .btn {
+            display: inline-block;
+            position: relative;
+            padding: 0.25rem 0.5rem;
+            background-color: #efefef;
+            color: #202020;
+            border: solid 1px #c7c7c7;
+            border-radius: 2px;
+            text-decoration: none;
+        }
+
+        hr {
+            border: none;
+            border-top: solid 1px #d9d9d9;
+            margin-block-start: 0.5em;
+            margin-block-end: 0.5em;
+        }
+    </style>
+</head>
+<body>
+
+<div>
+    <div class="dropdown" id="user-profile">
+        <div class="user-profile--icon">
+            <img src="/assets/images/icons/profile.svg" width="32" height="32"  alt="default user profile picture"/>
+        </div>
+
+        <div class="dropdown-content">
+            <div>
+                <span id="user-profile--username"></span> |
+                <span id="user-profile--email"></span>
+            </div>
+
+            <div id="user-profile--unverified">
+                <p>You are not verified. Please <a href="/app/verify-email">verify your account</a></p>
+            </div>
+
+            <hr>
+
+            <div>
+                <a href="/logout" class="btn">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="not-authenticated" hidden>
+        <a href="/login">Login</a> or <a href="/register">Register</a>
+    </div>
+</div>
+
+<script src="/assets/js/api/api.js"></script>
+
+<script>
+    let dropdown = document.querySelector(".dropdown");
+    let dropdownContent = document.querySelector(".dropdown-content");
+
+    dropdown.onmouseover = () => {
+        dropdownContent.classList.add("dropdown-content--show");
+    };
+
+    dropdownContent.onmouseout = () => {
+        dropdownContent.classList.remove("dropdown-content--show");
+    };
+
+    document.onclick = (e) => {
+        if (!dropdownContent.contains(e.target)) {
+            dropdownContent.classList.remove("dropdown-content--hide");
+        }
+    }
+
+    let userProfileDiv = document.getElementById("user-profile");
+    let notAuthenticatedDiv = document.getElementById("not-authenticated");
+
+    let userProfileUsername = document.getElementById("user-profile--username");
+    let userProfileEmail = document.getElementById("user-profile--email");
+    let userProfileUnverified = document.getElementById("user-profile--unverified");
+
+    async function loadProfile() {
+        try {
+            const user = await getUserDetails();
+
+            userProfileUsername.textContent = user.username;
+            userProfileEmail.textContent = user.email;
+            userProfileUnverified.hidden = user.verified;
+        } catch (error) {
+            userProfileDiv.hidden = true;
+            notAuthenticatedDiv.hidden = false;
+        }
+    }
+
+    loadProfile();
+</script>
+
+
+</body>
+</html>

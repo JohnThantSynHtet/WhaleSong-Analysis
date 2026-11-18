@@ -1,0 +1,68 @@
+/* Plot surround; the heatmap palette is defined by the renderer. */
+.spectrogram-container {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background-color: #ffffff;
+  color: #1f2933;
+}
+
+.spectrogram-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background-color: #ffffff;
+}
+
+.spectrogram-status {
+  padding: 16px;
+  color: #627d98;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.spectrogram-status[hidden],
+.spectrogram-canvas[hidden] {
+  display: none;
+}
+
+/* The renderer supplies plot bounds; playback only moves this overlay's line. */
+.spectrogram-playhead {
+  position: absolute;
+  left: var(--plot-left);
+  top: var(--plot-top);
+  width: var(--plot-width);
+  height: var(--plot-height);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.spectrogram-playhead::after {
+  content: "";
+  position: absolute;
+  left: var(--playback-position, 0%);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-1px);
+  background: #fff;
+  box-shadow: 0 0 0 1px #071221;
+}
+
+.spectrogram-canvas[hidden] ~ .spectrogram-playhead {
+  display: none;
+}
+
+.spectrogram-playhead::before {
+  content: "";
+  position: absolute;
+  left: var(--playback-position, 0%);
+  top: 0;
+  transform: translateX(-50%);
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid #fff;
+  filter: drop-shadow(0 1px 1px #071221);
+}

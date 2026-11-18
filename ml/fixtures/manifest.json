@@ -1,0 +1,17 @@
+{
+  "purpose": "Publisher demonstration recordings for smoke tests only; not independent evaluation data. Redistribution license not established; audio is downloaded, never committed.",
+  "recordings": [
+    {
+      "file": "Eg.wav",
+      "url": "https://storage.googleapis.com/bioacoustics-www1/multispecies_blog_media/Eg.wav",
+      "sha256": "38a6ee183f4ff2b56786006eb67477e194df94e1eb448c2fd95e780b7d5918f4",
+      "publisher_label": "Eg"
+    },
+    {
+      "file": "Mn.wav",
+      "url": "https://storage.googleapis.com/bioacoustics-www1/multispecies_blog_media/Mn.wav",
+      "sha256": "94d80b37bcb5eaa3fd5152bc432c09a07da35cb87de03c672e3225c839e10a3c",
+      "publisher_label": "Mn"
+    }
+  ]
+}

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whalesong Analysis</title>
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+    <link rel="stylesheet" href="/assets/css/styles.css?v=ml-ui-2">
+    <link rel="stylesheet" href="/assets/css/ui-library.css">
+    <link rel="stylesheet" href="/assets/js/spectrogram/spectrogram.css?v=analysis-layout-2">
+    <link rel="stylesheet" href="/assets/css/annotate.css">
+
+    <template id="info-whalesong-analysis">
+        <div class="whale-analysis">
+            <p class="whale-analysis__note">All candidates are unverified. Times are approximate; scores are not calibrated probabilities.</p>
+            <p class="whale-analysis__note">To review a candidate, use Seek and add a note tagged confirmed, rejected, or review below. Review notes do not change model outputs.</p>
+            <p class="whale-analysis__note whale-analysis__guidance"><i class="fa-solid fa-circle-info"></i> <strong>About AI detection</strong><br>WhaleSong analyzes audio after resampling to 24 kHz. Low-bandwidth, noisy, or heavily processed recordings may reduce detection quality. Scores are not calibrated probabilities, and no detections do not prove absence.</p>
+        </div>
+        </template>
+
+    <template id="ui-btn-template">
+        <style>
+            ._ripple--enter {
+                --ripple-duration: inherit;
+                z-index: 0;
+                position: absolute;
+                /* The absolute position we mentioned earlier */
+                border-radius: 50%;
+                transform: scale(0);
+                -webkit-animation: rippleEnter calc(var(--ripple-duration) * 1ms) forwards;
+                animation: rippleEnter calc(var(--ripple-duration) * 1ms) forwards;
+                background-color: rgba(var(--ripple-color-rgb), 0.3);
+            }
+
+            ._ripple--leave {
+                -webkit-animation: rippleLeave 0.6s;
+                animation: rippleLeave 0.6s;
+            }
+
+            @-webkit-keyframes rippleEnter {
+                from {
+                    transform: scale(0);
+                }
+
+                to {
+                    transform: scale(2);
+                }
+            }
+
+            @keyframes rippleEnter {
+                from {
+                    transform: scale(0);
+                }
+
+                to {
+                    transform: scale(2);
+                }
+            }
+
+            @-webkit-keyframes rippleLeave {
+                from {
+                    transform: scale(2);
+                    opacity: 1;
+                }
+
+                to {
+                    transform: scale(2);
+                    opacity: 0;
+                }
+            }
+
+            @keyframes rippleLeave {
+                from {
+                    transform: scale(2);
+                    opacity: 1;
+                }
+
+                to {
+                    transform: scale(2);
+                    opacity: 0;
+                }
+            }
+        </style>
+    </template>
+</head>
+
+<body>
+
+    <header class="app-header">
+
+
+        <div>
+            <h1>Whalesong Analysis</h1>
+            <p>Audio Recording Viewer</p>
+        </div>
+
+        <img src="/assets/images/icons/whale.svg" class="logo" width="64" height="64" alt="Whalesong logo">
+
+
+    </header>
+
+    <nav class="app-nav">
+        <div class="app-nav--links">
+            <a href="/dashboard.html" target="_blank" rel="noopener">Dashboard</a>
+            <a href="/tutorial.html" id="tutorialLink" target="_blank" rel="noopener">Tutorial</a>
+        </div>
+
+        <div>
+            <div class="app-nav--links" id="not-authenticated">
+                <div>
+                    <a href="/login" id="loginLink" target="_blank" rel="noopener">Sign in</a> /
+                    <a href="/register" id="registerLink" target="_blank" rel="noopener">Sign up</a>
+                </div>
+            </div>
+
+            <div class="dropdown" id="user-profile">
+                <div class="pill dropdown-toggle">
+                    <img src="/assets/images/icons/profile.svg" width="36" height="36" alt="user profile picture">
+                    <span id="user-profile--username"></span>
+
+                    <button class="pill-btn" is="ui-btn" style="--ripple-tint: 23, 107, 135">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </button>
+                </div>
+
+                <div class="dropdown-content">
+                    <div>
+                        <span id="user-profile--email"></span>
+                    </div>
+
+                    <div id="user-profile--unverified">
+                        <br>
+                        <p>You are not verified. Please <a href="/verify-email">verify your account</a></p>
+                    </div>
+
+                    <hr>
+
+                    <button id="logoutButton" class="btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="app-container">
+
+        <section class="card">
+            <span id="accountStatus" role="status"></span>
+        </section>
+
+
+        <!--Recording Information-->
+        <section class="card">
+            <h2>Recording</h2>
+
+            <div class="library-controls">
+                <label for="librarySelector">Library</label>
+                <select id="librarySelector" class="form-control">
+                    <option value="all">All Recordings</option>
+                </select>
+                <button type="button" id="createLibraryButton" class="btn">
+                    + Create Library
+                </button>
+                <button type="button" id="renameLibraryButton" class="btn">
+                    Rename Library
+                </button>
+                <button type="button" id="deleteLibraryButton" class="btn">
+                    Delete Library
+                </button>
+                <span id="libraryStatus" role="status" aria-live="polite"></span>
+            </div>
+
+            <div id="fileListContainer" hidden>
+                <div>
+                    <input class="form-control" type="text" id="searchBox" placeholder="Search recordings" aria-label="Search recordings">
+                </div>
+
+                <br>
+
+                <ul id="fileList" class="file-list"></ul>
+            </div>
+
+            <div class="empty-recording" id="recordingInfo">
+                <h3>No recording loaded</h3>
+                <p>Upload one or more WAV recordings to begin.</p>
+            </div>
+
+            <button class="upload-button" id="uploadButton">
+                <i class="fa-solid fa-upload"></i> Upload WAVs
+
+                <ui-ripple></ui-ripple>
+            </button>
+
+            <input type="file" id="audioFileInput" accept=".wav,.WAV,audio/wav,audio/x-wav,audio/wave" multiple hidden>
+
+            <div id="errorMessage" class="error-message" hidden></div>
+        </section>
+
+        <!--Visualizations of the same recording-->
+        <section class="card visualization-card">
+            <h2>Audio Analysis</h2>
+
+        <section id="whaleAnalysis" class="whale-analysis" aria-labelledby="whaleAnalysisTitle">
+            <div class="whale-analysis__heading">
+                <h3 id="whaleAnalysisTitle">Multi-Species Detection <button class="btn" data-toggle="popover" data-title="About Whalesong Analysis" data-content-id="info-whalesong-analysis"><i class="fa-solid fa-circle-info"></i></button></h3>
+                <span data-analysis="status" role="status" aria-live="polite">Select a recording</span>
+            </div>
+            <p data-analysis="recording" class="whale-analysis__recording">No recording selected</p>
+            <div class="whale-analysis__actions">
+                <label>Analysis channel <select data-analysis="channel" aria-label="Analysis channel"><option value="0">Channel 0</option></select></label>
+                <button type="button" data-analysis="analyze" disabled>Analyze Recording</button>
+            </div>
+            <p data-analysis="message" aria-live="polite"></p>
+            <div data-analysis="results" hidden>
+                <div class="whale-analysis__actions">
+                    <label>Species / class <select data-analysis="species" aria-label="Species or model class"></select></label>
+                    <span data-analysis="total" role="status" aria-live="polite">0 candidates</span>
+                </div>
+                <p data-analysis="empty"></p>
+                <div class="whale-analysis__table" data-analysis="table"><table>
+                    <thead><tr><th scope="col">Species / class</th><th scope="col">Approx. Time</th><th scope="col">Model score</th><th scope="col">Playback</th></tr></thead>
+                    <tbody data-analysis="rows"></tbody>
+                </table></div>
+            </div>
+        </section>
+
+            <h3>Spectrogram</h3>
+            <p class="detection-legend"><span>Solid green: selected</span><span>Dashed green: other candidates</span><span>White: playback</span> · Approximate time intervals across all frequencies.</p>
+            <div class="spectrogram-container">
+                <p id="spectrogramStatus" class="spectrogram-status" role="status">
+                    Upload a WAV recording to view its spectrogram.
+                </p>
+                <canvas id="spectrogramCanvas"
+                        class="spectrogram-canvas"
+                        aria-label="Recording frequency over time"
+                        hidden></canvas>
+                <div id="spectrogramPlayhead" class="spectrogram-playhead" aria-hidden="true"></div>
+                <div id="detectionOverlay" class="detection-overlay" aria-label="Approximate detection intervals"></div>
+            </div>
+
+            <h3>Waveform</h3>
+
+            <div class="waveform-container">
+                <div class="zoom-controls">
+                    <button class="btn" id="zoomOutButton" disabled><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                    <span id="zoomLabel">Zoom: 1x</span>
+                    <button class="btn" id="zoomInButton" disabled><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                </div>
+
+                <div id="no-waveform">
+                    <p>No waveform available</p>
+                </div>
+
+                <canvas id="waveform-canvas"></canvas>
+            </div>
+
+            <!--Playback Progress-->
+            <div class="progress-container">
+                <div class="controls">
+                <!-- TODO: remove -->
+                <button id="playButton" class="btn" disabled>
+                    <i class="fa-solid fa-play"></i>
+                </button>
+
+                <button id="stopButton" class="btn" disabled>
+                    <i class="fa-solid fa-stop"></i>
+                </button>
+
+                <button class="btn" id="backTenMs" disabled>-10 ms</button>
+
+                <button class="btn" id="forwardTenMs" disabled>+10 ms</button>
+                </div>
+
+                <span id="currentTime" hidden>00:00</span>
+                <span id="preciseTime">00:00.000</span>
+
+                <input
+                    type="range"
+                    id="progressBar"
+                    min="0"
+                    max="100"
+                    value="0"
+                    step="0.01"
+                    disabled
+                >
+
+                <span id="durationTime">00:00</span>
+
+
+                <div class="dropdown">
+                    <button class="btn dropdown-toggle">Export As...</button>
+
+                    <div class="dropdown-content dropdown-menu">
+                        <button is="ui-btn" class="dropdown-btn" id="exportWaveformButton" disabled>Export Waveform PNG</button>
+                        <button is="ui-btn" class="dropdown-btn" id="exportSpectrogramButton" disabled>Export Spectrogram PNG</button>
+                        <button is="ui-btn" class="dropdown-btn" id="exportCsvButton" disabled>Export Audio Statistics CSV</button>
+                        <button is="ui-btn" class="dropdown-btn" id="reportButton" disabled>Report</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card review-notes">
+            <h2>Manual Review Notes</h2>
+            <p>Seek to a detection, listen, and save a timestamped observation. Use optional tags such as confirmed, rejected, or review.</p>
+            <p class="review-notes__storage">Browser-local to your account and WAV content; not saved to the backend.</p>
+            <p id="notesStatus" role="status"></p>
+            <div class="note-form">
+                <label for="noteText">Observation<input type="text" id="noteText" placeholder="What do you hear?"></label>
+                <label for="noteTags">Tags (optional)<input type="text" id="noteTags" placeholder="e.g. confirmed, review"></label>
+                <button id="addNoteButton" disabled>Add Note</button>
+                <button id="exportNotesButton" disabled>Export Notes CSV</button>
+            </div>
+            <p id="noNotes">No notes for this recording yet.</p>
+            <ul id="noteList" class="note-list"></ul>
+        </section>
+
+        <section class="card" id="sharePanel">
+            <h2>Share Results</h2>
+            <p>Logged in as <b id="shareWho"></b>
+                <button class="btn" id="shareRefreshButton">Refresh</button>
+                <a href="/logout" class="btn">Log out</a>
+            </p>
+            <h3>My uploads</h3>
+            <ul id="myUploadList" class="file-list"></ul>
+            <h3>Shared with me</h3>
+            <ul id="sharedWithMeList" class="file-list"></ul>
+            <p id="shareStatus"></p>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/p5@2.3.3/lib/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/p5.sound@0.4.1/dist/p5.sound.min.js"></script>
+    <script src="/assets/js/api.js?v=ml-ui-1"></script>
+    <script src="/assets/js/ui-library.js"></script>
+    <script src="/assets/js/auth.js"></script>
+    <script src="/assets/js/analysis.js?v=ml-ui-2"></script>
+    <script src="/assets/js/script.js?v=ml-ui-2"></script>
+    <script src="/assets/js/visualizer.js"></script>
+    <script src="/assets/js/search.js"></script>
+    <script src="/assets/js/export.js"></script>
+    <script src="/assets/js/precise-time.js"></script>
+    <script src="/assets/js/dashboard.js"></script>
+    <script src="/assets/js/zoom.js"></script>
+    <script src="/assets/js/annotate.js?v=annotation-db-1"></script>
+    <script src="/assets/js/report.js"></script>
+    <script src="/assets/js/share/share.js"></script>
+</body>
+
+</html>

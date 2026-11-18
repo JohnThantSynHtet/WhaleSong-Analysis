@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whalesong Analysis</title>
+
+    <link rel="stylesheet" href="/assets/css/styles.css?v=bulk-upload-2">
+    <link rel="stylesheet" href="/assets/css/spectrogram.css?v=analysis-layout-2">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+</head>
+
+<body>
+
+<header class="app-header">
+    <div>
+        <h1>Whalesong Analysis</h1>
+        <p>Audio Recording Viewer</p>
+    </div>
+
+    <button class="upload-button" id="uploadButton">
+        Upload WAVs
+    </button>
+
+    <input type="file" id="audioFileInput" accept=".wav,audio/wav" multiple hidden>
+</header>
+
+<main class="app-container">
+
+    <!--Recording Information-->
+    <section class="card">
+        <h2>Recording</h2>
+
+        <ul id="fileList" class="file-list" hidden></ul>
+
+        <div class="empty-recording" id="recordingInfo">
+            <h3>No recording loaded</h3>
+            <p>Upload one or more WAV recordings to begin.</p>
+        </div>
+
+        <div id="errorMessage" class="error-message" hidden></div>
+    </section>
+
+    <!--Visualizations of the same recording-->
+    <section class="card visualization-card">
+        <h2>Audio Analysis</h2>
+
+        <h3>Spectrogram</h3>
+        <div class="spectrogram-container">
+            <p id="spectrogramStatus" class="spectrogram-status" role="status">
+                Upload a WAV recording to view its spectrogram.
+            </p>
+            <canvas id="spectrogramCanvas"
+                    class="spectrogram-canvas"
+                    aria-label="Recording frequency over time"
+                    hidden></canvas>
+            <div id="spectrogramPlayhead" class="spectrogram-playhead" aria-hidden="true"></div>
+        </div>
+
+        <h3>Waveform</h3>
+
+        <div class="waveform-container">
+            <div id="no-waveform">
+                <p>No waveform available</p>
+            </div>
+
+            <canvas id="waveform-canvas"></canvas>
+        </div>
+
+        <!--Playback Progress-->
+        <div class="progress-container">
+            <span id="currentTime">00:00</span>
+
+            <input
+                    type="range"
+                    id="progressBar"
+                    min="0"
+                    max="100"
+                    value="0"
+                    step="0.01"
+                    disabled
+            >
+
+            <span id="durationTime">00:00</span>
+        </div>
+
+        <!--Playback Controls-->
+        <div class="controls">
+            <button id="playButton" disabled>
+                ▶ Play
+            </button>
+
+            <button id="stopButton" disabled>
+                ■ Stop
+            </button>
+        </div>
+
+    </section>
+
+    <section class="card" id="sharePanel">
+        <h2>Share Results</h2>
+        <p>Logged in as <b id="shareWho"></b>
+            <button class="btn" id="shareRefreshButton">Refresh</button>
+            <a href="/logout" class="btn">Log out</a>
+        </p>
+        <h3>My uploads</h3>
+        <ul id="myUploadList" class="file-list"></ul>
+        <h3>Shared with me</h3>
+        <ul id="sharedWithMeList" class="file-list"></ul>
+        <p id="shareStatus"></p>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/p5@2.3.3/lib/p5.min.js"></script>
+<script src="/assets/js/api/api.js"></script>
+<script src="/assets/js/waveform/waveform.js"></script>
+<script src="/assets/js/script.js?v=bulk-upload-1"></script>
+<script src="/assets/js/share/share.js"></script>
+
+</body>
+
+</html>

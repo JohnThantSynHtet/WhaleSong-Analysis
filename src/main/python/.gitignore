@@ -1,0 +1,8 @@
+### Python binary files ###
+
+build
+dist
+venv
+build/**
+dist/**
+*.spec

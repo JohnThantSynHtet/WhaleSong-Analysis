@@ -1,0 +1,56 @@
+<html lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Please sign in</title>
+    <link href="/assets/css/default-ui.css" rel="stylesheet">
+</head>
+<body>
+<div class="content">
+    <form class="default-form" method="post" th:action="@{/register}">
+        <img src="/assets/images/icons/whale.svg" class="logo" width="64" height="64" alt="Whalesong logo">
+
+        <h2>Please sign up</h2>
+        <p class="error-message" th:if="${registrationError}" th:text="${registrationError}"></p>
+
+        <p>
+            <label for="email" class="screenreader">Email</label>
+            <input th:classappend="${emailError != null ? 'error' : ''}" type="text" id="email" name="email" placeholder="Email" required="" autocomplete="email">
+            <div class="error-message" th:if="${emailError}" th:text="${emailError}" />
+        </p>
+
+        <p>
+
+            <label for="username" class="screenreader">Username</label>
+            <input th:classappend="${usernameError != null ? 'error' : ''}" type="text" id="username" name="username" placeholder="Username" required="" autocomplete="username">
+            <div class="error-message" th:if="${usernameError}" th:text="${usernameError}" />
+        </p>
+
+        <p>
+
+            <label for="password" class="screenreader">Password</label>
+            <input th:classappend="${passwordError != null ? 'error' : ''}" type="password" id="password" name="password" placeholder="Password" required="" autocomplete="new-password">
+            <div class="error-message" th:if="${passwordError}" th:text="${passwordError}" />
+        </p>
+
+        <p>
+            <label for="confirm-password" class="screenreader">Password</label>
+            <input th:classappend="${confirmPasswordError != null ? 'error' : ''}" type="password" id="confirm-password" name="confirm_password" placeholder="Confirm Password" required="" autocomplete="new-password">
+            <div class="error-message" th:if="${confirmPasswordError}" th:text="${confirmPasswordError}" />
+        </p>
+
+        <button type="submit" class="primary">Register</button>
+
+        <hr>
+
+        <p>
+            Already have an account? <a href="/login">Login</a>
+        </p>
+    </form>
+
+
+
+</div>
+
+</body></html>

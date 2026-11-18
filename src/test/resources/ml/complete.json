@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.0",
+  "status": "complete",
+  "complete": true,
+  "recording_id": "42",
+  "primary_class_ids": [
+    "Oo",
+    "Bm"
+  ],
+  "class_labels": {
+    "Oo": "Orca",
+    "Mn": "Humpback whale",
+    "Eg": "North Atlantic right whale",
+    "Be": "Bryde's whale",
+    "Upcall": "North Pacific right whale upcall",
+    "Bp": "Fin whale",
+    "Call": "Orca-associated call",
+    "Gunshot": "North Pacific right whale gunshot",
+    "Echolocation": "Orca-associated echolocation",
+    "Bm": "Blue whale",
+    "Whistle": "Orca-associated whistle",
+    "Ba": "Minke whale"
+  },
+  "score_semantics": "uncalibrated sigmoid scores",
+  "boundary_kind": "window_derived",
+  "event_order": "finalization",
+  "prediction_run": {
+    "schema_version": "1.0",
+    "record_type": "run",
+    "status": "complete",
+    "recording_id": "42",
+    "source_sha256": "c8ba53bb53104dc58baef427e1b96d8d2d763edc6cdcb63b691ae23795ccb857",
+    "model": {
+      "handle": "google/multispecies-whale/TensorFlow2/default/1",
+      "artifact_sha256": {
+        "fingerprint.pb": "6249ca42b337c3340c9de9778583de286f6d905fb91fd6b60e7b1d8341471d87",
+        "keras_metadata.pb": "28194beec65fb76cf5440cc49c477710939468ef9242590cdeaf6adf78c23830",
+        "saved_model.pb": "85e475390eff82c36f7fa9f5ddcfca28b3ab5b0d01771239be66db86d778211c",
+        "variables/variables.data-00000-of-00001": "ff4063f10e1771b2952e8148cc9ea39471245ac10448960a4024fcd07836051a",
+        "variables/variables.index": "6810c890a8506d129385a7ed351965ed4b4755541a106905d03a27bca504eeee"
+      },
+      "class_ids": [
+        "Oo",
+        "Mn",
+        "Eg",
+        "Be",
+        "Upcall",
+        "Bp",
+        "Call",
+        "Gunshot",
+        "Echolocation",
+        "Bm",
+        "Whistle",
+        "Ba"
+      ],
+      "metadata": {
+        "test_model": true
+      }
+    },
+    "runtime": {
+      "python": "3.13.1",
+      "numpy": "2.5.4"
+    },
+    "parameters": {
+      "batch_size": 8,
+      "hop_samples": 24000,
+      "read_block_frames": 65536
+    },
+    "expected_windows": 1,
+    "prepared_audio": {
+      "recording_id": "42",
+      "coverage_kind": "prepared_audio",
+      "status": "complete",
+      "complete": true,
+      "windows_prepared": 1,
+      "source_start_frame": 0,
+      "source_end_frame": 2000,
+      "prepared_seconds": 1.0,
+      "total_source_frames": 2000,
+      "source_sample_rate": 2000,
+      "inference_performed": false
+    },
+    "inference": {
+      "windows_succeeded": 1,
+      "source_start_frame": 0,
+      "source_end_frame": 2000,
+      "audio_seconds": 1.0,
+      "complete": true
+    },
+    "publication": {
+      "rows_written": 1,
+      "complete": true,
+      "file": "predictions.jsonl",
+      "source_end_frame": 2000
+    },
+    "timing_seconds": {
+      "preparation": 0.004017299972474575,
+      "inference": 0.0005515001248568296,
+      "output": 0.00019789999350905418,
+      "total": 0.006017399951815605
+    },
+    "error": null
+  },
+  "detection_run": {
+    "schema_version": "1.0",
+    "record_type": "detection_run",
+    "status": "complete",
+    "complete": true,
+    "input_complete": true,
+    "recording_id": "42",
+    "source_sha256": "c8ba53bb53104dc58baef427e1b96d8d2d763edc6cdcb63b691ae23795ccb857",
+    "input": {
+      "run_sha256": "570bf213d9ca1eb476c90fb9379d50d5273af8f30a60105f72d21354fb34eca5",
+      "predictions_sha256": "c31b6783fed3fc7e03e5ab5dfc9829589e642a042584d6effc79ae9ae4490c4c",
+      "status": "complete",
+      "acknowledged_rows": 1
+    },
+    "model": {
+      "artifact_sha256": {
+        "fingerprint.pb": "6249ca42b337c3340c9de9778583de286f6d905fb91fd6b60e7b1d8341471d87",
+        "keras_metadata.pb": "28194beec65fb76cf5440cc49c477710939468ef9242590cdeaf6adf78c23830",
+        "saved_model.pb": "85e475390eff82c36f7fa9f5ddcfca28b3ab5b0d01771239be66db86d778211c",
+        "variables/variables.data-00000-of-00001": "ff4063f10e1771b2952e8148cc9ea39471245ac10448960a4024fcd07836051a",
+        "variables/variables.index": "6810c890a8506d129385a7ed351965ed4b4755541a106905d03a27bca504eeee"
+      },
+      "class_ids": [
+        "Oo",
+        "Mn",
+        "Eg",
+        "Be",
+        "Upcall",
+        "Bp",
+        "Call",
+        "Gunshot",
+        "Echolocation",
+        "Bm",
+        "Whistle",
+        "Ba"
+      ],
+      "handle": "google/multispecies-whale/TensorFlow2/default/1",
+      "metadata": {
+        "test_model": true
+      }
+    },
+    "parameters": {
+      "thresholds": {
+        "Oo": 0.5,
+        "Mn": 0.5,
+        "Eg": 0.5,
+        "Be": 0.5,
+        "Upcall": 0.5,
+        "Bp": 0.5,
+        "Call": 0.5,
+        "Gunshot": 0.5,
+        "Echolocation": 0.5,
+        "Bm": 0.5,
+        "Whistle": 0.5,
+        "Ba": 0.5
+      },
+      "gap_samples": 0,
+      "gap_sample_rate": 24000,
+      "thresholds_provisional": true
+    },
+    "coverage": {
+      "rows_read": 1,
+      "source_end_frame": 2000,
+      "source_sample_rate": 2000
+    },
+    "publication": {
+      "events_written": 0,
+      "file": "events.jsonl"
+    },
+    "class_counts": {
+      "Oo": 0,
+      "Mn": 0,
+      "Eg": 0,
+      "Be": 0,
+      "Upcall": 0,
+      "Bp": 0,
+      "Call": 0,
+      "Gunshot": 0,
+      "Echolocation": 0,
+      "Bm": 0,
+      "Whistle": 0,
+      "Ba": 0
+    },
+    "order": "finalization",
+    "error": null
+  },
+  "detections": [],
+  "other_detections": [],
+  "predictions": [
+    {
+      "audio": {
+        "audio_end_seconds": 1.0,
+        "channel_policy": "select",
+        "coverage_kind": "prepared_audio",
+        "grid_start_sample": 0,
+        "nominal_start_seconds": 0.0,
+        "padded_samples": 96000,
+        "recording_id": "42",
+        "selected_channel": 0,
+        "source_channels": 1,
+        "source_end_frame": 2000,
+        "source_frames": 2000,
+        "source_sample_rate": 2000,
+        "source_start_frame": 0,
+        "start_seconds": 0.0,
+        "target_sample_rate": 24000,
+        "valid_samples": 24000,
+        "window_end_seconds": 5.0,
+        "window_index": 0
+      },
+      "classes": [
+        {
+          "class_id": "Oo",
+          "logit": -2.197224577336219,
+          "score": 0.1
+        },
+        {
+          "class_id": "Mn",
+          "logit": -2.197224577336219,
+          "score": 0.1
+        },
+        {
+          "class_id": "Eg",
+          "logit": -2.197224577336219,
+          "score": 0.1
+        },
+        {
+          "class_id": "Be",
+          "logit": -2.197224577336219,
+          "score": 0.1
+        },
+        {
+          "class_id": "Upcall",
+          "logit": -2.197224577336219,
+          "score": 0.1
+        },
+        {
+          "class_id": "Bp",
+          "logit": -2.197224577336219,
+          "score": 0.1
+        },
+        {
+          "class_id": "Call",
+          "logit": -2.197224577336219,
+          "score": 0.1
+        },
+        {
+          "class_id": "Gunshot",
+          "logit": -2.197224577336219,
+          "score": 0.1
+        },
+        {
+          "class_id": "Echolocation",
+          "logit": -2.197224577336219,
+          "score": 0.1
+        },
+        {
+          "class_id": "Bm",
+          "logit": -2.197224577336219,
+          "score": 0.1
+        },
+        {
+          "class_id": "Whistle",
+          "logit": -2.197224577336219,
+          "score": 0.1
+        },
+        {
+          "class_id": "Ba",
+          "logit": -2.197224577336219,
+          "score": 0.1
+        }
+      ],
+      "record_type": "prediction",
+      "recording_id": "42",
+      "schema_version": "1.0",
+      "window_index": 0
+    }
+  ]
+}

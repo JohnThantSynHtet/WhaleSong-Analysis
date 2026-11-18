@@ -1,0 +1,26 @@
+{
+  "model_handle": "google/multispecies-whale/TensorFlow2/default/1",
+  "input_sample_rate": 24000,
+  "context_width_samples": 120000,
+  "class_names": [
+    "Oo",
+    "Mn",
+    "Eg",
+    "Be",
+    "Upcall",
+    "Bp",
+    "Call",
+    "Gunshot",
+    "Echolocation",
+    "Bm",
+    "Whistle",
+    "Ba"
+  ],
+  "artifact_sha256": {
+    "fingerprint.pb": "6249ca42b337c3340c9de9778583de286f6d905fb91fd6b60e7b1d8341471d87",
+    "keras_metadata.pb": "28194beec65fb76cf5440cc49c477710939468ef9242590cdeaf6adf78c23830",
+    "saved_model.pb": "85e475390eff82c36f7fa9f5ddcfca28b3ab5b0d01771239be66db86d778211c",
+    "variables/variables.data-00000-of-00001": "ff4063f10e1771b2952e8148cc9ea39471245ac10448960a4024fcd07836051a",
+    "variables/variables.index": "6810c890a8506d129385a7ed351965ed4b4755541a106905d03a27bca504eeee"
+  }
+}

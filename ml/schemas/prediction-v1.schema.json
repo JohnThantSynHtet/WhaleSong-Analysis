@@ -1,0 +1,713 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Whalesong continuous predictions v1",
+  "description": "Additive fields allowed; consumers must require a complete run manifest before treating output as complete. See docs/audio-analysis.md for cross-record invariants.",
+  "$defs": {
+    "audio": {
+      "type": "object",
+      "properties": {
+        "recording_id": {
+          "type": "string"
+        },
+        "window_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_start_frame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_end_frame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "start_seconds": {
+          "type": "number"
+        },
+        "audio_end_seconds": {
+          "type": "number"
+        },
+        "window_end_seconds": {
+          "type": "number"
+        },
+        "source_sample_rate": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_channels": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "target_sample_rate": {
+          "const": 24000
+        },
+        "source_frames": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid_samples": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 120000
+        },
+        "padded_samples": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 120000
+        },
+        "channel_policy": {
+          "enum": [
+            "select",
+            "mean"
+          ]
+        },
+        "selected_channel": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "coverage_kind": {
+          "const": "prepared_audio"
+        },
+        "grid_start_sample": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nominal_start_seconds": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "recording_id",
+        "window_index",
+        "source_start_frame",
+        "source_end_frame",
+        "start_seconds",
+        "audio_end_seconds",
+        "window_end_seconds",
+        "source_sample_rate",
+        "source_channels",
+        "target_sample_rate",
+        "source_frames",
+        "valid_samples",
+        "padded_samples",
+        "channel_policy",
+        "selected_channel",
+        "coverage_kind",
+        "grid_start_sample",
+        "nominal_start_seconds"
+      ]
+    },
+    "prediction": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "record_type": {
+          "const": "prediction"
+        },
+        "recording_id": {
+          "type": "string"
+        },
+        "window_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "audio": {
+          "$ref": "#/$defs/audio"
+        },
+        "classes": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "class_id": {
+                  "const": "Oo"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "logit": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "class_id",
+                "score",
+                "logit"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "class_id": {
+                  "const": "Mn"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "logit": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "class_id",
+                "score",
+                "logit"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "class_id": {
+                  "const": "Eg"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "logit": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "class_id",
+                "score",
+                "logit"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "class_id": {
+                  "const": "Be"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "logit": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "class_id",
+                "score",
+                "logit"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "class_id": {
+                  "const": "Upcall"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "logit": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "class_id",
+                "score",
+                "logit"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "class_id": {
+                  "const": "Bp"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "logit": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "class_id",
+                "score",
+                "logit"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "class_id": {
+                  "const": "Call"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "logit": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "class_id",
+                "score",
+                "logit"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "class_id": {
+                  "const": "Gunshot"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "logit": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "class_id",
+                "score",
+                "logit"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "class_id": {
+                  "const": "Echolocation"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "logit": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "class_id",
+                "score",
+                "logit"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "class_id": {
+                  "const": "Bm"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "logit": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "class_id",
+                "score",
+                "logit"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "class_id": {
+                  "const": "Whistle"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "logit": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "class_id",
+                "score",
+                "logit"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "class_id": {
+                  "const": "Ba"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "logit": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "class_id",
+                "score",
+                "logit"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_type",
+        "recording_id",
+        "window_index",
+        "audio",
+        "classes"
+      ]
+    },
+    "run": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "record_type": {
+          "const": "run"
+        },
+        "status": {
+          "enum": [
+            "running",
+            "complete",
+            "failed",
+            "interrupted"
+          ]
+        },
+        "recording_id": {
+          "type": "string"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "model": {
+          "type": "object",
+          "properties": {
+            "handle": {
+              "type": "string"
+            },
+            "artifact_sha256": {
+              "type": "object"
+            },
+            "class_ids": {
+              "const": [
+                "Oo",
+                "Mn",
+                "Eg",
+                "Be",
+                "Upcall",
+                "Bp",
+                "Call",
+                "Gunshot",
+                "Echolocation",
+                "Bm",
+                "Whistle",
+                "Ba"
+              ]
+            },
+            "metadata": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "handle",
+            "artifact_sha256",
+            "class_ids",
+            "metadata"
+          ]
+        },
+        "runtime": {
+          "type": "object",
+          "properties": {
+            "python": {
+              "type": "string"
+            },
+            "numpy": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "python",
+            "numpy"
+          ]
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "batch_size": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "hop_samples": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120000
+            },
+            "read_block_frames": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "batch_size",
+            "hop_samples",
+            "read_block_frames"
+          ]
+        },
+        "expected_windows": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "prepared_audio": {
+          "type": "object",
+          "properties": {
+            "recording_id": {
+              "type": "string"
+            },
+            "coverage_kind": {
+              "const": "prepared_audio"
+            },
+            "status": {
+              "enum": [
+                "not_started",
+                "preparing",
+                "stopped_early",
+                "failed",
+                "complete"
+              ]
+            },
+            "complete": {
+              "type": "boolean"
+            },
+            "windows_prepared": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "source_start_frame": {
+              "const": 0
+            },
+            "source_end_frame": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "prepared_seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "total_source_frames": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "source_sample_rate": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "inference_performed": {
+              "const": false
+            }
+          },
+          "required": [
+            "recording_id",
+            "coverage_kind",
+            "status",
+            "complete",
+            "windows_prepared",
+            "source_start_frame",
+            "source_end_frame",
+            "prepared_seconds",
+            "total_source_frames",
+            "source_sample_rate",
+            "inference_performed"
+          ]
+        },
+        "inference": {
+          "type": "object",
+          "properties": {
+            "windows_succeeded": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "source_start_frame": {
+              "const": 0
+            },
+            "source_end_frame": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "audio_seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "complete": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "windows_succeeded",
+            "source_start_frame",
+            "source_end_frame",
+            "audio_seconds",
+            "complete"
+          ]
+        },
+        "publication": {
+          "type": "object",
+          "properties": {
+            "rows_written": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "complete": {
+              "type": "boolean"
+            },
+            "file": {
+              "enum": [
+                "predictions.jsonl",
+                "predictions.jsonl.part"
+              ]
+            },
+            "source_end_frame": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "rows_written",
+            "complete",
+            "file",
+            "source_end_frame"
+          ]
+        },
+        "timing_seconds": {
+          "type": "object",
+          "properties": {
+            "preparation": {
+              "type": "number",
+              "minimum": 0
+            },
+            "inference": {
+              "type": "number",
+              "minimum": 0
+            },
+            "output": {
+              "type": "number",
+              "minimum": 0
+            },
+            "total": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "preparation",
+            "inference",
+            "output",
+            "total"
+          ]
+        },
+        "error": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "stage": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "batch_window_indices": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "report_error": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stage",
+                "type",
+                "message",
+                "batch_window_indices"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_type",
+        "status",
+        "recording_id",
+        "source_sha256",
+        "model",
+        "runtime",
+        "parameters",
+        "expected_windows",
+        "prepared_audio",
+        "inference",
+        "publication",
+        "timing_seconds",
+        "error"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/prediction"
+    },
+    {
+      "$ref": "#/$defs/run"
+    }
+  ]
+}

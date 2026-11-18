@@ -1,0 +1,16 @@
+:root {
+    --ripple-color-rgb: 0, 0, 0;
+    --ripple-tint: 255, 255, 255;
+}
+
+.ui-ripple {
+    --ripple-duration: 300;
+    z-index: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    border-radius: inherit;
+}

@@ -1,0 +1,8 @@
+
+INSERT INTO libraries (id, name) VALUES ( 1, 'Test Name' );
+
+-- Password for both accounts is whalesong
+INSERT INTO users (id, username, email, is_verified, password) VALUES ( 1, 'admin', 'admin@whalesong.app', true, '$2a$10$adJzte7wpCfH37eB.fr9.OCbJBNm7qYXxT461zhDAvtJwCQlJE3D6');
+INSERT INTO users (id, username, email, is_verified, password) VALUES ( 2, 'researcher', 'researcher@whalesong.org', false, '$2a$10$adJzte7wpCfH37eB.fr9.OCbJBNm7qYXxT461zhDAvtJwCQlJE3D6');
+
+ALTER TABLE users ALTER COLUMN id RESTART WITH 3

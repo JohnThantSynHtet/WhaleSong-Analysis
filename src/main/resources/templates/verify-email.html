@@ -1,0 +1,114 @@
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Verify email</title>
+    <link href="/assets/css/default-ui.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+</head>
+<body>
+
+<div id="email-verification">
+    <form class="default-form" id="form">
+        <h2>Verify your email</h2>
+        <p>
+            Check your email for your verification code and enter it below:
+        </p>
+
+        <div id="form-error" class="error-message"></div>
+
+        <p>
+            <label class="screenreader" for="token">Token</label>
+            <input type="text" placeholder="123456" autocomplete="one-time-code"
+                   inputmode="numeric"
+                   maxlength="6"
+                   pattern="\d{6}" id="token" name="token" required />
+        </p>
+
+        <button class="primary" id="form-submit" type="submit">Send verification code</button>
+
+        <hr>
+
+        <div>
+            <p>Or request a verification code:</p>
+            <button id="request-code">Request code</button>
+        </div>
+    </form>
+</div>
+
+<div class="default-form" id="email-verified" hidden>
+    <h2>Your email is verified.</h2>
+    <div class="image-center">
+        <img src="/assets/images/verified.png" width="128" height="128" alt="verified icon">
+    </div>
+    <a href="/"><i class="fa-solid fa-arrow-left"></i> Back to home <i class="fa fa-home" aria-hidden="true"></i></a>
+</div>
+
+<script src="/assets/js/api.js"></script>
+
+<script>
+    let user;
+    const emailVerification = document.getElementById("email-verification");
+    const emailVerified = document.getElementById("email-verified");
+    const requestCodeBtn = document.getElementById("request-code");
+    const formErrorDiv = document.getElementById("form-error");
+    const formSubmitBtn = document.getElementById("form-submit");
+    const form = document.getElementById("form");
+
+    async function checkIfVerified() {
+        user = await getUserDetails();
+
+        if (user.verified) {
+            emailVerification.hidden = true;
+            emailVerified.hidden = false;
+        } else {
+            emailVerification.hidden = false;
+            emailVerified.hidden = true;
+        }
+    }
+
+    async function requestCode() {
+        requestCodeBtn.disabled = true;
+        try {
+            await requestEmailVerificationToken(user.id);
+            requestCodeBtn.textContent = "Code sent to email";
+        } catch (error) {
+            requestCodeBtn.disabled = false;
+        }
+
+    }
+
+    async function handleEmailForm(e) {
+        e.preventDefault();
+
+        formErrorDiv.textContent = "";
+        formSubmitBtn.disabled = true;
+
+        const formData = new FormData(form);
+        const token = formData.get("token");
+
+        try {
+            await verifyEmail(user.id, token);
+            await checkIfVerified();
+        }
+        catch (error) {
+            formErrorDiv.textContent = error.message;
+        }
+
+        formSubmitBtn.disabled = false;
+    }
+
+    async function initialize() {
+        await checkIfVerified();
+    }
+
+    requestCodeBtn.addEventListener("click", requestCode);
+    form.addEventListener("submit", handleEmailForm);
+    document.addEventListener("DOMContentLoaded", initialize);
+</script>
+
+
+</body>
+</html>

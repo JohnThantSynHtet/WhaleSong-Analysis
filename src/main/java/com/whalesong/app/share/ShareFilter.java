@@ -42,16 +42,22 @@ public class ShareFilter implements Filter {
                     || path.equals("/api/songs/analyze" + id)) {
                 allowed = true;
             }
-            if (share.getOwner().equals(me)) {
-                if (path.equals("/api/songs" + id + "/annotations")
-                        || path.startsWith("/api/songs" + id + "/annotations/")) {
+            if (path.equals("/api/songs" + id + "/annotations")
+                    || path.startsWith("/api/songs" + id + "/annotations/")) {
+
+                if ("GET".equalsIgnoreCase(request.getMethod())
+                        || "HEAD".equalsIgnoreCase(request.getMethod())) {
+                    allowed = true;
+                } else if (share.getOwner().equals(me)) {
                     allowed = true;
                 }
-
+            }
+            if (share.getOwner().equals(me)) {
                 if (path.equals("/api/songs" + id)
                         || path.equals("/api/songs" + id + "/rename")
                         || path.equals("/api/songs" + id + "/move")
                         || path.endsWith("-song" + id)) {
+
                     allowed = true;
                 }
             }

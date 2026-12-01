@@ -50,7 +50,8 @@ class WhaleAnalysis {
         this.chosenEvent = null;
         this.filter = 'all';
         if (!this.entries.has(file)) {
-            this.entries.set(file, {rawAudioFile: file, channelCount, id: null,
+            console.log(file);
+            this.entries.set(file, {rawAudioFile: file, channelCount, id: selectedFileId > 0 ? selectedFileId : null,
                 channel: 0, results: new Map()});
         }
         this.selected = this.entries.get(file);
@@ -67,7 +68,13 @@ class WhaleAnalysis {
         entry.results.set(channel, {status: 'loading', uploading: !entry.id});
         this.render();
         try {
+            console.log(selectedFileId)
+            if (!entry.id && selectedFileId > -1) {
+                entry.id = selectedFileId;
+            }
+
             if (!entry.id) {
+                console.log(entry.id);
                 const metadata = await this.upload(entry.rawAudioFile);
                 if (!Number.isSafeInteger(metadata?.id) || metadata.id < 1) {
                     throw new Error('Upload returned no valid recording ID. Analysis cannot continue.');
@@ -75,6 +82,7 @@ class WhaleAnalysis {
                 entry.id = metadata.id;
             }
             const id = entry.id;
+
             entry.results.set(channel, {status: 'loading'});
             this.render();
             const result = await this.request(id, channel);

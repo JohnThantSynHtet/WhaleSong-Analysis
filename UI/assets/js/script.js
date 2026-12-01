@@ -22,6 +22,7 @@ let uploadId = 0;
 let uploadedFiles = [];
 let selectedIndex = -1;
 let selectedFile = null;
+let selectedFileId = -1;
 
 let audioMap = new Map();
 
@@ -265,6 +266,7 @@ async function restoreSavedRecordings() {
 function renderFileList() {
   fileListContainer.hidden = audioMap.size === 0;
 
+
   if (audioMap.size === 0) {
     fileListEl.innerHTML = "";
     return;
@@ -318,6 +320,7 @@ function renderFileList() {
 
       cleanedFileButton.addEventListener("click", function () {
         loadRecording(filedata.cleanAudioFile, true);
+        selectedFileId = filedata.metadata.id;
       });
 
       options.appendChild(cleanedFileButton);
@@ -336,6 +339,7 @@ function renderFileList() {
 
       rawFileButton.addEventListener("click", function () {
         loadRecording(filedata.rawAudioFile, true);
+        selectedFileId = filedata.metadata.id;
       });
 
       options.appendChild(rawFileButton);
@@ -455,6 +459,7 @@ function updateFileListSelection() {
 // playing) until the candidate's metadata and waveform are ready; then it is swapped in.
 function loadRecording(file, autoplay = true) {
   selectedFile = file;
+
   updateFileListSelection();
 
   errorMessage.hidden = true;

@@ -6,7 +6,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Repository
 public interface LibraryRepository extends JpaRepository<Library, Long> {
+    List<Library> findAllByOwner(String owner);
 }

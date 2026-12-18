@@ -3,7 +3,11 @@ package com.whalesong.app.library;
 import com.whalesong.app.audio.Audio;
 import com.whalesong.app.audio.AudioService;
 
+import com.whalesong.app.user.User;
+import com.whalesong.app.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +22,7 @@ import org.springframework.http.HttpStatus;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 
 @RestController
@@ -30,12 +35,18 @@ public class LibraryController {
         return "/all";
     }
 
+    final private UserRepository userRepository;
+
+    LibraryController(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
     /**
      * Gets list of all libraries found
      */
     @GetMapping("/all")
-    public List<Library> getAllLibraries() {
-        return libraryService.getAllLibraries();
+    public List<Library> getAllLibraries(@AuthenticationPrincipal UserDetails currentUser) {
+        return libraryService.getAllUserOwnedLibraries(currentUser.getUsername());
     }
 
     /**
@@ -68,9 +79,13 @@ public class LibraryController {
      * Create a new library
      */
     @PostMapping
-    public Library createLibrary(@RequestBody CreateLibraryRequest request) {
+    public Library createLibrary(@AuthenticationPrincipal UserDetails currentUser, @RequestBody CreateLibraryRequest request) {
         try {
-            return libraryService.createLibrary(request.name());
+            Optional<User> optionalUser = userRepository.findByUsername(currentUser.getUsername());
+
+            assert optionalUser.isPresent();
+
+            return libraryService.createLibrary(currentUser.getUsername(), request.name());
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         }

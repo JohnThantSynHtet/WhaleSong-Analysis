@@ -22,13 +22,18 @@ public class LibraryService {
         return libraryRepository.findAll();
     }
 
-    public Library createLibrary(String name) {
+    public List<Library> getAllUserOwnedLibraries(String username) {
+        return libraryRepository.findAllByOwner(username);
+    }
+
+    public Library createLibrary(String username, String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Library name cannot be empty");
         }
 
         Library library = new Library();
         library.setName(name.trim());
+        library.setOwner(username);
 
         return libraryRepository.save(library);
     }

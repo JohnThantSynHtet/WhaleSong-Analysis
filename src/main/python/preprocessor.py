@@ -1,6 +1,6 @@
 """
 Reference:
-https://medium.com/@joshiprerak123/transform-your-audio-denoise-and-enqqqqqqqqqqqqqqqqqqq`hance-sound-quality-with-python-using-pedalboard-24da7c1df042
+https://medium.com/@joshiprerak123/transform-your-audio-denoise-and-enhance-sound-quality-with-python-using-pedalboard-24da7c1df042
 
 This python file will preprocess the audio and perform:
 1. noise reductio2

@@ -14,16 +14,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.UUID;
+import java.util.*;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.LinkOption;
 import java.io.IOException;
-import java.util.List;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
 
 // This is not merged correctly!!
 // TODO: fix deleteAudio.
@@ -136,6 +131,10 @@ public class AudioService {
 
     public Audio save(Audio audio) {
         return audioRepository.save(audio);
+    }
+
+    public boolean audioHashAndUsernameExists(String sha256Hash, String username) {
+        return audioRepository.existsAudioBySha256HashAndUploadedBy(sha256Hash, username);
     }
 
     public boolean audioHashExists(String sha256Hash) {

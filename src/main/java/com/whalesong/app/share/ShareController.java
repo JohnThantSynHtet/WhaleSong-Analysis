@@ -7,6 +7,8 @@ import com.whalesong.app.user.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
@@ -29,11 +31,11 @@ public class ShareController {
     private ShareRepository shareRepository;
 
     @PostMapping(value = "/songs/upload", consumes = "multipart/form-data")
-    public Audio upload(@RequestParam("file") MultipartFile file,
-            @RequestParam(value = "name", required = false) String name, HttpServletRequest request)
+    public Audio upload(@AuthenticationPrincipal UserDetails currentUser, @RequestParam("file") MultipartFile file,
+                        @RequestParam(value = "name", required = false) String name, HttpServletRequest request)
             throws IOException {
         String me = request.getRemoteUser();
-        Audio audio = audioController.uploadAudio(file, name);
+        Audio audio = audioController.uploadAudio(currentUser, file, name);
         shareRepository.save(new Share(audio.getId(), me, me));
         return audio;
     }

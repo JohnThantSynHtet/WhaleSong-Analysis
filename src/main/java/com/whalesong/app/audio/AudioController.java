@@ -5,6 +5,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.server.ResponseStatusException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,6 +63,7 @@ public class AudioController {
      */
     @PostMapping("/upload")
     public Audio uploadAudio(
+        @AuthenticationPrincipal UserDetails currentUser,
         @RequestParam("file") MultipartFile file,
         @RequestParam(value = "name", required = false) String name
         ) throws IOException {
@@ -79,7 +82,7 @@ public class AudioController {
         }
 
         // Reject dupes, rename inclusive
-        if (audioService.audioHashExists(sha256Hash)) {
+        if (audioService.audioHashAndUsernameExists(sha256Hash, currentUser.getUsername())) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "This audio file has already been uploaded"
@@ -93,6 +96,7 @@ public class AudioController {
         // Create audio object which will be stored in the db
         Audio audio = new Audio();
         audio.setSha256Hash(sha256Hash);
+        audio.setUploadedBy(currentUser.getUsername());
 
         // Rename to id_cleaned.wav
         // This way we prevent overwritting files with the same name
@@ -139,7 +143,7 @@ public class AudioController {
             throw new Error("No audio found");
         }
 
-        if (audio.getCleaned()) {
+        if (audio.getIsCleaned()) {
             // Audio was already cleaned
             return audioService.save(audio);
         }
@@ -152,7 +156,7 @@ public class AudioController {
             throw new Error("Could not clean file");
         }
 
-        audio.setCleaned(true);
+        audio.setIsCleaned(true);
 
         return audioService.save(audio);
     }

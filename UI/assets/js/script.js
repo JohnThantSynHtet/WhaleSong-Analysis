@@ -16,6 +16,241 @@ const durationTimeDisplay = document.getElementById("durationTime");
 const playButton = document.getElementById("playButton");
 const stopButton = document.getElementById("stopButton");
 
+class FileManager {
+  constructor(container) {
+    this.container = container;
+
+    this.fileTree = document.createElement("div");
+    this.fileTree.classList.add("file-tree");
+
+    this.container.appendChild(this.fileTree);
+  }
+
+  clearItems() {
+    this.fileTree.innerHTML = "";
+  }
+
+  getLibrary(library) {
+    if (!(library && library.id && library.name)) {
+      console.log("missing params.");
+      console.log(library);
+      return null;
+    }
+
+    return document.getElementById(`library_${library.id}_${library.name}`);
+  }
+
+  addLibrary(library) {
+
+    const libraryId = `library_${library.id}_${library.name}`;
+
+    if (this.getLibrary(library)) {
+      return;
+    }
+
+    const libraryNode = document.createElement("div");
+
+    const libraryToggle = document.createElement("button");
+    libraryToggle.innerHTML = `<i class="fa-solid fa-plus"></i>`;
+    libraryToggle.classList.add("btn");
+
+    libraryToggle.addEventListener("click", () => {
+      contentsNode.hidden = !contentsNode.hidden;
+
+      if (contentsNode.hidden)
+      {
+        libraryToggle.innerHTML = `<i class="fa-solid fa-minus"></i>`;
+      }
+      else
+      {
+        libraryToggle.innerHTML = `<i class="fa-solid fa-plus"></i>`;
+      }
+
+
+    });
+
+    libraryNode.classList.add("folder");
+    libraryNode.id = libraryId;
+
+    const labelNode = document.createElement("div");
+    labelNode.classList.add("file-label");
+
+    const iconNode = document.createElement("i");
+    iconNode.className = "fa-solid fa-folder";
+
+    const labelTitle = document.createElement("span");
+    labelTitle.innerHTML = library.name;
+
+    labelNode.appendChild(libraryToggle);
+    labelNode.appendChild(iconNode);
+    labelNode.appendChild(labelTitle);
+
+    libraryNode.appendChild(labelNode);
+
+    const contentsNode = document.createElement("div");
+
+    contentsNode.classList.add("file-contents");
+
+    libraryNode.appendChild(contentsNode);
+
+    libraryNode.addEventListener("dragover", (e) => {
+      e.preventDefault();
+    });
+
+    libraryNode.addEventListener("drop", (e) => {
+      e.preventDefault();
+      const songNode = document.getElementById(e.dataTransfer.getData("text"));
+      const songId = songNode.dataset.songId;
+
+      contentsNode.appendChild(songNode);
+
+      moveRecordingToLibrary(songId, library.id);
+    });
+
+    libraryNode.addEventListener("click", function () {
+      console.log("click")
+    });
+
+    const contextMenu = new ContextMenu();
+
+    contextMenu.addMenuItem({
+      id: 1,
+      label: "Rename",
+      action: async () => {
+        const newLibraryName = prompt("Please enter a new name for the library.", library.name);
+
+        if (newLibraryName) {
+          await renameLibrary(library.id, newLibraryName);
+          await renderFileList();
+        }
+      },
+      icon: "fa-solid fa-pencil"
+    });
+
+    contextMenu.addMenuItem({
+      id: 2,
+      label: "Delete",
+      action: async () => {
+        if (confirm("Are you sure you want to delete?")) {
+          await deleteLibrary(library.id);
+          await renderFileList();
+        }
+      },
+      icon: "fa-solid fa-trash"
+    });
+
+    labelNode.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+      console.log("contextmenu");
+      contextMenu.show(e.clientX, e.clientY);
+    });
+
+    this.fileTree.appendChild(libraryNode);
+  }
+
+  openShareDialog(song) {
+    const dialogNode = document.createElement("div");
+  }
+
+  getWhalesong(song) {
+    return document.getElementById(`whalesong_${song.metadata.id}_${song.metadata.name}`);
+  }
+
+  addWhalesong(song) {
+    if (this.getWhalesong(song)) {
+      return;
+    }
+
+    const id = `whalesong_${song.metadata.id}_${song.metadata.name}`;
+
+    const songNode = document.createElement("div");
+    const labelNode = document.createElement("div");
+    const contentsNode = document.createElement("div");
+
+    songNode.draggable = true;
+    songNode.dataset.songId = song.metadata.id;
+
+    songNode.addEventListener("dragstart", (e) => {
+      // e.preventDefault();
+      e.dataTransfer.setData("text", id);
+    });
+
+
+    labelNode.classList.add("file-label");
+    labelNode.innerHTML = "<i class=\"fa-solid fa-music\"></i>" + song.metadata.name;
+
+    contentsNode.classList.add("file-contents");
+    songNode.classList.add("folder");
+    songNode.id = id;
+
+
+    songNode.appendChild(labelNode);
+    songNode.appendChild(contentsNode);
+
+    const rawAudioNode = document.createElement("div");
+
+    rawAudioNode.classList.add("file-label");
+    rawAudioNode.innerHTML = "<i class=\"fa-solid fa-music\"></i> Raw Audio";
+
+    rawAudioNode.addEventListener("click", function () {
+      loadRecording(song.rawAudioFile, true);
+    });
+
+
+    contentsNode.appendChild(rawAudioNode);
+
+    if (song.cleanAudioFile) {
+      const cleanAudioNode = document.createElement("div");
+
+      cleanAudioNode.classList.add("file-label");
+      cleanAudioNode.innerHTML = "<i class=\"fa-solid fa-music\"></i> Cleaned Audio";
+
+      cleanAudioNode.addEventListener("click", function () {
+        loadRecording(song.cleanAudioFile, true);
+      });
+
+      contentsNode.appendChild(cleanAudioNode);
+    }
+
+
+    const contextMenu = new ContextMenu();
+
+    contextMenu.addMenuItem(        {
+      id: 1,
+      icon: "fa-solid fa-share",
+      label: "Share With...",
+      action: () => { this.openShareDialog(song.metadata); }
+    });
+
+    contextMenu.addMenuItem(        {
+      id: 1,
+      icon: "fa-solid fa-copy",
+      label: "Copy Link",
+      action: () => { alert("test") }
+    });
+
+    songNode.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+      contextMenu.show(e.clientX, e.clientY);
+    });
+
+    const libraryNode = this.getLibrary(song.metadata.library);
+
+    if (libraryNode) {
+      const folderContents = libraryNode.querySelector(".file-contents");
+      folderContents.appendChild(songNode);
+    }
+    else {
+      this.fileTree.appendChild(songNode);
+    }
+
+    console.log(song);
+  }
+}
+
+
+const fileManager = new FileManager(fileListContainer);
+
 let audioElement = null;
 let audioObjectURL = null;
 let uploadId = 0;
@@ -232,7 +467,9 @@ async function restoreSavedRecordings() {
 
         let cleanedFile = null;
 
-        if (audio.cleaned === true) {
+        console.log(audio)
+
+        if (audio.isCleaned) {
           try {
             cleanedFile = await fetchCleanAudioFile(audio);
           } catch (error) {
@@ -263,172 +500,206 @@ async function restoreSavedRecordings() {
   }
 }
 
-function renderFileList() {
+// function renderFileList() {
+//   fileListContainer.hidden = audioMap.size === 0;
+//
+//
+//   if (audioMap.size === 0) {
+//     fileListEl.innerHTML = "";
+//     return;
+//   }
+//
+//   fileListEl.innerHTML = "";
+//
+//   audioMap.forEach(function (filedata, filename) {
+//     const selectedLibrary = librarySelector?.value || "all";
+//     const recordingLibraryId = filedata.metadata?.library?.id;
+//
+//     if (
+//       selectedLibrary !== "all" &&
+//       String(recordingLibraryId) !== selectedLibrary
+//     ) {
+//       return;
+//     }
+//
+//     const displayName =
+//       filedata.metadata?.originalFilename ||
+//       filedata.rawAudioFile?.name ||
+//       filename;
+//
+//     const li = document.createElement("li");
+//     li.className = "file-list-item";
+//
+//     const nameSpan = document.createElement("span");
+//     nameSpan.textContent = displayName;
+//
+//     if (filedata.uploadStatus === "SYNCED") {
+//       nameSpan.innerHTML += ' <i class="fa-solid fa-cloud"></i>';
+//     } else if (filedata.uploadStatus === "SYNCING") {
+//       nameSpan.innerHTML += ' <i class="fa-solid fa-cloud-arrow-up"></i>';
+//     }
+//
+//     li.appendChild(nameSpan);
+//
+//     const options = document.createElement("div");
+//     options.classList.add("file-list-item--options");
+//
+//     if (filedata.cleanAudioFile != null) {
+//       const cleanedFileButton = document.createElement("button");
+//       cleanedFileButton.type = "button";
+//       cleanedFileButton.classList.add("btn");
+//       cleanedFileButton.textContent = "Denoised audio";
+//
+//       if (selectedFile === filedata.cleanAudioFile) {
+//         li.classList.add("selected");
+//         cleanedFileButton.classList.add("btn-selected");
+//       }
+//
+//       cleanedFileButton.addEventListener("click", function () {
+//         loadRecording(filedata.cleanAudioFile, true);
+//         selectedFileId = filedata.metadata.id;
+//       });
+//
+//       options.appendChild(cleanedFileButton);
+//     }
+//
+//     if (filedata.rawAudioFile != null) {
+//       const rawFileButton = document.createElement("button");
+//       rawFileButton.type = "button";
+//       rawFileButton.classList.add("btn");
+//       rawFileButton.textContent = "Original audio";
+//
+//       if (selectedFile === filedata.rawAudioFile) {
+//         li.classList.add("selected");
+//         rawFileButton.classList.add("btn-selected");
+//       }
+//
+//       rawFileButton.addEventListener("click", function () {
+//         loadRecording(filedata.rawAudioFile, true);
+//         selectedFileId = filedata.metadata.id;
+//       });
+//
+//       options.appendChild(rawFileButton);
+//     }
+//
+//     if (filedata.metadata?.id != null && filedata.uploadStatus === "SYNCED") {
+//       const moveSelector = document.createElement("select");
+//       moveSelector.className = "form-control";
+//       moveSelector.setAttribute("aria-label", "Move recording to library");
+//
+//       const currentLibraryId = filedata.metadata.library?.id;
+//
+//       moveSelector.add(new Option("Move to library...", ""));
+//
+//       for (const option of librarySelector.options) {
+//         if (option.value === "all") continue;
+//         if (String(currentLibraryId) === option.value) continue;
+//
+//         moveSelector.add(new Option(option.textContent, option.value));
+//       }
+//
+//       moveSelector.addEventListener("change", async function name() {
+//         const destinationId = moveSelector.value;
+//         if (!destinationId) return;
+//
+//         moveSelector.disabled = true;
+//         libraryStatus.textContent = "Moving recording...";
+//
+//         try {
+//           const updateAudio = await moveRecordingToLibrary(
+//             filedata.metadata.id,
+//             destinationId
+//           );
+//
+//           filedata.metadata = updateAudio;
+//           libraryStatus.textContent = "Recording move successfully.";
+//           renderFileList();
+//         } catch (error) {
+//           console.error("Recording move failed:", error);
+//           libraryStatus.textContent = "Could not move recording.";
+//           moveSelector.disabled = false;
+//           moveSelector.value = "";
+//         }
+//       });
+//
+//       options.appendChild(moveSelector);
+//     }
+//
+//     if (
+//       filedata.metadata?.id != null &&
+//       filedata.metadata?.library?.id != null &&
+//       filedata.uploadStatus === "SYNCED"
+//     ) {
+//       const removeButton = document.createElement("button");
+//       removeButton.type = "button";
+//       removeButton.className = "btn";
+//       removeButton.textContent = "Remove from Library";
+//
+//       removeButton.addEventListener("click", async function () {
+//         const confirmed = confirm(
+//           "Remove this recording from its library?\n\nThe recording and audio file will be preserved."
+//         );
+//
+//       if (!confirmed) return;
+//
+//       removeButton.disabled = true;
+//       libraryStatus.textContent = "Removing recording from library...";
+//
+//       try {
+//         const updatedAudio = await removeRecordingFromLibrary(
+//           filedata.metadata.id
+//         );
+//
+//         filedata.metadata = updatedAudio;
+//         libraryStatus.textContent = "Recording removed from library.";
+//         renderFileList();
+//       } catch (error) {
+//         console.error("Could not remove recording:", error);
+//         libraryStatus.textContent = "Recording removed from library";
+//         removeButton.disabled = false;
+//       }
+//     });
+//
+//   options.appendChild(removeButton);
+// }
+//
+//   li.appendChild(options);
+//   fileListEl.appendChild(li);
+//   });
+// }
+
+
+async function renderFileList() {
   fileListContainer.hidden = audioMap.size === 0;
-
-
-  if (audioMap.size === 0) {
-    fileListEl.innerHTML = "";
-    return;
-  }
 
   fileListEl.innerHTML = "";
 
+  fileManager.clearItems();
+
+  if (audioMap.size === 0) {
+    return;
+  }
+
+  const libraries = await fetchLibraries();
+
+  for (let library of libraries) {
+    fileManager.addLibrary(library);
+  }
+
   audioMap.forEach(function (filedata, filename) {
-    const selectedLibrary = librarySelector?.value || "all";
-    const recordingLibraryId = filedata.metadata?.library?.id;
+    // console.log(filedata);
 
-    if (
-      selectedLibrary !== "all" &&
-      String(recordingLibraryId) !== selectedLibrary
-    ) {
-      return;
-    }
+    fileManager.addWhalesong(filedata);
 
-    const displayName =
-      filedata.metadata?.originalFilename ||
-      filedata.rawAudioFile?.name ||
-      filename;
+    //
+    // let songNode = document.createElement("div");
+    //
+    // songNode.innerHTML = "<i class=\"fa-solid fa-music\"></i>" + filedata.metadata.name;
+    // fileTree.appendChild(songNode);
 
-    const li = document.createElement("li");
-    li.className = "file-list-item";
-
-    const nameSpan = document.createElement("span");
-    nameSpan.textContent = displayName;
-
-    if (filedata.uploadStatus === "SYNCED") {
-      nameSpan.innerHTML += ' <i class="fa-solid fa-cloud"></i>';
-    } else if (filedata.uploadStatus === "SYNCING") {
-      nameSpan.innerHTML += ' <i class="fa-solid fa-cloud-arrow-up"></i>';
-    }
-
-    li.appendChild(nameSpan);
-
-    const options = document.createElement("div");
-    options.classList.add("file-list-item--options");
-
-    if (filedata.cleanAudioFile != null) {
-      const cleanedFileButton = document.createElement("button");
-      cleanedFileButton.type = "button";
-      cleanedFileButton.classList.add("btn");
-      cleanedFileButton.textContent = "Denoised audio";
-
-      if (selectedFile === filedata.cleanAudioFile) {
-        li.classList.add("selected");
-        cleanedFileButton.classList.add("btn-selected");
-      }
-
-      cleanedFileButton.addEventListener("click", function () {
-        loadRecording(filedata.cleanAudioFile, true);
-        selectedFileId = filedata.metadata.id;
-      });
-
-      options.appendChild(cleanedFileButton);
-    }
-
-    if (filedata.rawAudioFile != null) {
-      const rawFileButton = document.createElement("button");
-      rawFileButton.type = "button";
-      rawFileButton.classList.add("btn");
-      rawFileButton.textContent = "Original audio";
-
-      if (selectedFile === filedata.rawAudioFile) {
-        li.classList.add("selected");
-        rawFileButton.classList.add("btn-selected");
-      }
-
-      rawFileButton.addEventListener("click", function () {
-        loadRecording(filedata.rawAudioFile, true);
-        selectedFileId = filedata.metadata.id;
-      });
-
-      options.appendChild(rawFileButton);
-    }
-
-    if (filedata.metadata?.id != null && filedata.uploadStatus === "SYNCED") {
-      const moveSelector = document.createElement("select");
-      moveSelector.className = "form-control";
-      moveSelector.setAttribute("aria-label", "Move recording to library");
-
-      const currentLibraryId = filedata.metadata.library?.id;
-
-      moveSelector.add(new Option("Move to library...", ""));
-
-      for (const option of librarySelector.options) {
-        if (option.value === "all") continue;
-        if (String(currentLibraryId) === option.value) continue;
-
-        moveSelector.add(new Option(option.textContent, option.value));
-      }
-
-      moveSelector.addEventListener("change", async function name() {
-        const destinationId = moveSelector.value;
-        if (!destinationId) return;
-
-        moveSelector.disabled = true;
-        libraryStatus.textContent = "Moving recording...";
-
-        try {
-          const updateAudio = await moveRecordingToLibrary(
-            filedata.metadata.id,
-            destinationId
-          );
-
-          filedata.metadata = updateAudio;
-          libraryStatus.textContent = "Recording move successfully.";
-          renderFileList();
-        } catch (error) {
-          console.error("Recording move failed:", error);
-          libraryStatus.textContent = "Could not move recording.";
-          moveSelector.disabled = false;
-          moveSelector.value = "";
-        }
-      });
-
-      options.appendChild(moveSelector);
-    }
-
-    if (
-      filedata.metadata?.id != null &&
-      filedata.metadata?.library?.id != null &&
-      filedata.uploadStatus === "SYNCED"
-    ) {
-      const removeButton = document.createElement("button");
-      removeButton.type = "button";
-      removeButton.className = "btn";
-      removeButton.textContent = "Remove from Library";
-
-      removeButton.addEventListener("click", async function () {
-        const confirmed = confirm(
-          "Remove this recording from its library?\n\nThe recording and audio file will be preserved."
-        );
-
-      if (!confirmed) return;
-
-      removeButton.disabled = true;
-      libraryStatus.textContent = "Removing recording from library...";
-
-      try {
-        const updatedAudio = await removeRecordingFromLibrary(
-          filedata.metadata.id
-        );
-
-        filedata.metadata = updatedAudio;
-        libraryStatus.textContent = "Recording removed from library.";
-        renderFileList();
-      } catch (error) {
-        console.error("Could not remove recording:", error);
-        libraryStatus.textContent = "Recording removed from library";
-        removeButton.disabled = false;
-      }
-    });
-
-  options.appendChild(removeButton);
-}
-
-  li.appendChild(options);
-  fileListEl.appendChild(li);
   });
+
+  // fileListEl.appendChild(fileTree);
 }
 
 function updateFileListSelection() {

@@ -1,3 +1,14 @@
+// Source - https://stackoverflow.com/a/2117523
+// Posted by broofa, modified by community. See post 'Timeline' for change history
+// Retrieved 2026-12-21, License - CC BY-SA 4.0
+
+function UUID() {
+    return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c =>
+        (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16)
+    );
+}
+
+
 function isEmpty(variable) {
     return typeof variable !== 'undefined' && variable;
 }
@@ -283,6 +294,66 @@ const handlePopover = (popoverBtn) => {
     document.addEventListener("click", handleClickOutside);
     popoverBtn.addEventListener("click", togglePopover);
 };
+
+const contextMenuMap = new Map();
+
+class ContextMenu {
+    constructor() {
+        this.uuid = UUID();
+        this.container = document.createElement("div");
+        this.container.id = `menu-${this.uuid}`;
+        this.container.classList.add("context-menu");
+
+        contextMenuMap.set(this.uuid, this);
+
+        document.addEventListener("click", (e) => {
+            if (!this.container.contains(e.target)) {
+                this.hide();
+            }
+        });
+    }
+
+    addMenuItem({ id, label, icon, action }, parentId = null) {
+        if (document.getElementById(`menu-${this.uuid}-item-${id}`)) {
+            console.error("Unable to add menu item: duplicate id.");
+            return;
+        }
+
+        const menuItem = document.createElement("div");
+
+        menuItem.id = `menu-${this.uuid}-item-${id}`;
+        menuItem.classList.add("menu-item");
+
+        if (icon) {
+            const menuIcon = document.createElement("i");
+            menuIcon.className = icon;
+
+            menuItem.appendChild(menuIcon);
+        }
+
+        const menuLabel = document.createTextNode(label);
+        menuItem.appendChild(menuLabel);
+
+        menuItem.addEventListener("click", action);
+
+        this.container.append(menuItem);
+    }
+
+    hide() {
+        this.container.remove();
+    }
+
+    show(x, y) {
+        this.container.style.left = `${x}px`;
+        this.container.style.top = `${y}px`;
+
+        contextMenuMap.forEach((contextMenu) => {
+            contextMenu.hide();
+        });
+
+        document.body.appendChild(this.container);
+    }
+}
 
 const popoverEls = document.querySelectorAll("[data-toggle='popover']");
 

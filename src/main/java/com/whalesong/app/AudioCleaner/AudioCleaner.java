@@ -25,18 +25,31 @@ public class AudioCleaner {
      */
     public boolean clean() {
         try {
-            ProcessBuilder processBuilder = new ProcessBuilder();
-            File directory = new File("src/main/python");
+            File directory = new File("src/main/python").getAbsoluteFile();
+
+            File executable = new File(
+                    directory,
+                    "dist/preprocessor/preprocessor"
+            );
+
+            System.out.println("Working directory: " + directory);
+            System.out.println("Executable: " + executable.getAbsolutePath());
+            System.out.println("Exists: " + executable.exists());
+
+            ProcessBuilder processBuilder = new ProcessBuilder(
+                    executable.getAbsolutePath(),
+                    original.getParent().toString() + File.separator,
+                    original.getFileName().toString()
+            );
 
             processBuilder.directory(directory);
-
-            // Call compiled python code
-            processBuilder.command("dist/preprocessor/preprocessor",
-                    original.getParent().toString() + File.separator, original.getFileName().toString());
+            processBuilder.redirectErrorStream(true);
 
             Process p = processBuilder.start();
 
-            p.waitFor();
+            int exitCode = p.waitFor();
+
+            System.out.println("Exit code: " + exitCode);
 
             // Logs python output
             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(p.getInputStream()));

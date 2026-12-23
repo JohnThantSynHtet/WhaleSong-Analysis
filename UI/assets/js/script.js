@@ -50,30 +50,41 @@ class FileManager {
 
     const libraryNode = document.createElement("div");
 
-    const libraryToggle = document.createElement("button");
-    libraryToggle.innerHTML = `<i class="fa-solid fa-plus"></i>`;
-    libraryToggle.classList.add("btn");
+    console.log("toggle")
 
-    libraryToggle.addEventListener("click", () => {
+    const libraryToggle = new Button(23,107,135);
+    const chevronIcon = document.createElement("i");
+    chevronIcon.className = "fa-solid fa-chevron-right";
+
+    libraryToggle.appendChild(chevronIcon);
+    libraryToggle.classList.add("btn");
+    libraryToggle.classList.add("btn-text");
+    libraryToggle.classList.add("btn-circle");
+
+    function toggleLibrary(e) {
+      e.stopImmediatePropagation();
+
       contentsNode.hidden = !contentsNode.hidden;
 
       if (contentsNode.hidden)
       {
-        libraryToggle.innerHTML = `<i class="fa-solid fa-minus"></i>`;
+        chevronIcon.className = "fa-solid fa-chevron-right";
       }
       else
       {
-        libraryToggle.innerHTML = `<i class="fa-solid fa-plus"></i>`;
+        chevronIcon.className = "fa-solid fa-chevron-down";
       }
+    }
 
-
-    });
+    libraryToggle.addEventListener("click", toggleLibrary);
 
     libraryNode.classList.add("folder");
     libraryNode.id = libraryId;
 
     const labelNode = document.createElement("div");
     labelNode.classList.add("file-label");
+
+    labelNode.addEventListener("click", toggleLibrary);
 
     const iconNode = document.createElement("i");
     iconNode.className = "fa-solid fa-folder";
@@ -89,7 +100,10 @@ class FileManager {
 
     const contentsNode = document.createElement("div");
 
+    contentsNode.hidden = true;
     contentsNode.classList.add("file-contents");
+
+
 
     libraryNode.appendChild(contentsNode);
 
@@ -148,12 +162,167 @@ class FileManager {
     this.fileTree.appendChild(libraryNode);
   }
 
-  openShareDialog(song) {
-    const dialogNode = document.createElement("div");
+  async openShareDialog(song) {
+    const dialogNode = document.getElementById("share-dialog");
+    const shareFilename = document.getElementById("share-filename");
+    const shareList = document.getElementById("share-list");
+    const sharePillList = document.getElementById("share-pill-list");
+    const shareInput = document.getElementById("share-input");
+    const btnClose = document.querySelector(".btn-close");
+    const submitBtn = document.getElementById("share-submit");
+
+    console.log(song);
+
+    submitBtn.disabled = sharePillList.children.length === 0;
+
+    btnClose.addEventListener("click", (e) => {
+      dialogNode.close();
+    });
+
+    dialogNode.addEventListener("close", () => {
+      console.log("Closed with:", dialogNode.returnValue);
+      dialogNode.innerHTML = `
+        <div class="dialog-header">
+            <h1 class="dialog-title">Share "<span id="share-filename"></span>"</h1>
+            <button type="button" class="btn btn-close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="dialog-body">
+            <div>
+                <label>
+                    <div class="form-control pills-input">
+                        <div class="pill-list" id="share-pill-list">
+
+                        </div>
+                        <input id="share-input"  placeholder="enter a username or email">
+                    </div>
+                </label>
+
+                <input class="btn" type="submit" value="Share">
+            </div>
+
+            <br>
+
+            <h3>Shared With...</h3>
+
+            <ul id="share-list">
+            </ul>
+        </div>`;
+    });
+
+    async function addUser(username) {
+      const form = new URLSearchParams();
+      form.append("user", username.trim());
+
+      const response = await fetch("/api/share/" + song.metadata.id, { method: "POST", body: form, headers: await csrfHeaders() });
+
+      if (response.ok) {
+        const listItemNode = document.createElement("li");
+        const labelNode = document.createElement("div");
+
+        labelNode.innerHTML = username;
+
+        listItemNode.appendChild(labelNode);
+
+        shareList.appendChild(listItemNode);
+      }
+    }
+
+    submitBtn.addEventListener("click", async (e) => {
+      Array.from(sharePillList.children).forEach((pill) => {
+        let username = pill.dataset.username;
+
+        addUser(username);
+      });
+    });
+
+    shareInput.addEventListener("keydown", (e) => {
+      if (e.key === "Backspace") {
+        if (sharePillList.length <= 0) return;
+
+        const activeElement = document.activeElement;
+
+        if (sharePillList.contains(activeElement) && activeElement.classList.contains("pill-btn")) {
+          activeElement.remove();
+        } else if (sharePillList.lastElementChild) {
+          sharePillList.focus();
+        }
+      }
+
+      submitBtn.disabled = sharePillList.children.length === 0;
+    });
+
+    shareInput.addEventListener("input", (e) => {
+      let username = "";
+      const value = shareInput.value;
+
+      for (let i = 0; i < value.length; ++i)
+      {
+        let char = value[i];
+        if (char === ",") {
+          if (username.length <= 0) continue;
+
+          const pill = document.createElement("button");
+
+          pill.classList.add("pill");
+          pill.tabIndex = 0;
+
+          pill.dataset.username = username;
+          pill.innerHTML = `<img src="/assets/images/icons/profile.svg" width="36" height="36" alt="user profile picture"> ${username}`;
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.classList.add("pill-btn");
+          deleteBtn.innerHTML = "<i class=\"fa-solid fa-close\"></i>";
+
+          deleteBtn.addEventListener("click", () => {
+            pill.remove();
+            submitBtn.disabled = sharePillList.children.length === 0;
+          });
+
+          pill.appendChild(deleteBtn);
+
+          sharePillList.appendChild(pill);
+
+          shareInput.value = shareInput.value.slice(i + 1);
+
+          username = "";
+        } else {
+          username += char;
+        }
+      }
+
+      submitBtn.disabled = sharePillList.children.length === 0;
+    });
+
+    if (song.metadata.sharedWith) {
+      for (const recipient of song.metadata.sharedWith) {
+        console.log(recipient);
+
+        const listItemNode = document.createElement("li");
+        const labelNode = document.createElement("div");
+
+        labelNode.innerHTML = recipient;
+
+        listItemNode.appendChild(labelNode);
+
+        shareList.appendChild(listItemNode);
+      }
+    }
+
+    shareFilename.innerHTML = song.metadata.name;
+
+    dialogNode.showModal();
   }
 
   getWhalesong(song) {
     return document.getElementById(`whalesong_${song.metadata.id}_${song.metadata.name}`);
+  }
+
+  clearActiveNode() {
+    const activeNodes = this.fileTree.querySelectorAll(".btn-selected");
+
+    activeNodes.forEach((node) => {
+      node.classList.remove("btn-selected");
+    })
   }
 
   addWhalesong(song) {
@@ -175,54 +344,66 @@ class FileManager {
       e.dataTransfer.setData("text", id);
     });
 
-
     labelNode.classList.add("file-label");
-    labelNode.innerHTML = "<i class=\"fa-solid fa-music\"></i>" + song.metadata.name;
+    labelNode.innerHTML = `${song.metadata.name}`;
 
     contentsNode.classList.add("file-contents");
     songNode.classList.add("folder");
     songNode.id = id;
 
-
     songNode.appendChild(labelNode);
     songNode.appendChild(contentsNode);
 
-    const rawAudioNode = document.createElement("div");
+    const rawAudioNode = document.createElement("button");
 
     rawAudioNode.classList.add("file-label");
+    rawAudioNode.classList.add("btn");
+
+    if (selectedFile === song.rawAudioFile) {
+      rawAudioNode.classList.add("btn-selected");
+    }
+
     rawAudioNode.innerHTML = "<i class=\"fa-solid fa-music\"></i> Raw Audio";
 
-    rawAudioNode.addEventListener("click", function () {
+    rawAudioNode.addEventListener("click",  () => {
+      this.clearActiveNode();
+      rawAudioNode.classList.add("btn-selected");
       loadRecording(song.rawAudioFile, true);
     });
-
 
     contentsNode.appendChild(rawAudioNode);
 
     if (song.cleanAudioFile) {
-      const cleanAudioNode = document.createElement("div");
+      const cleanAudioNode = document.createElement("button");
 
+      cleanAudioNode.classList.add("btn");
       cleanAudioNode.classList.add("file-label");
+
+      if (selectedFile === song.cleanAudioFile) {
+        rawAudioNode.classList.add("btn-selected");
+      }
+
       cleanAudioNode.innerHTML = "<i class=\"fa-solid fa-music\"></i> Cleaned Audio";
 
-      cleanAudioNode.addEventListener("click", function () {
+      cleanAudioNode.addEventListener("click",  ()=> {
+        this.clearActiveNode();
+        cleanAudioNode.classList.add("btn-selected");
         loadRecording(song.cleanAudioFile, true);
       });
 
       contentsNode.appendChild(cleanAudioNode);
     }
 
-
     const contextMenu = new ContextMenu();
 
-    contextMenu.addMenuItem(        {
+    contextMenu.addMenuItem({
       id: 1,
       icon: "fa-solid fa-share",
       label: "Share With...",
-      action: () => { this.openShareDialog(song.metadata); }
+      action: () => { this.openShareDialog(song); }
     });
 
-    contextMenu.addMenuItem(        {
+    contextMenu.addMenuItem({
       id: 1,
       icon: "fa-solid fa-copy",
       label: "Copy Link",
@@ -671,7 +852,6 @@ async function restoreSavedRecordings() {
 
 async function renderFileList() {
   fileListContainer.hidden = audioMap.size === 0;
-
   fileListEl.innerHTML = "";
 
   fileManager.clearItems();
@@ -687,19 +867,8 @@ async function renderFileList() {
   }
 
   audioMap.forEach(function (filedata, filename) {
-    // console.log(filedata);
-
     fileManager.addWhalesong(filedata);
-
-    //
-    // let songNode = document.createElement("div");
-    //
-    // songNode.innerHTML = "<i class=\"fa-solid fa-music\"></i>" + filedata.metadata.name;
-    // fileTree.appendChild(songNode);
-
   });
-
-  // fileListEl.appendChild(fileTree);
 }
 
 function updateFileListSelection() {

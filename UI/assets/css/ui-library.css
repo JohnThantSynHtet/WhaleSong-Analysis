@@ -14,3 +14,7 @@
     overflow: hidden;
     border-radius: inherit;
 }
+
+.ui-btn {
+    position: relative;
+}

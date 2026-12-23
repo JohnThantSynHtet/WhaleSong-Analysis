@@ -15,8 +15,6 @@ function isEmpty(variable) {
 
 class Ripple extends HTMLElement {
     constructor() {
-        // console.log("TESTJNSINDFIOSDBNFIUOBNSIDOFIOBNFS");
-
         super();
 
         this.shadow = this.attachShadow({
@@ -29,11 +27,7 @@ class Ripple extends HTMLElement {
     }
 
     connectedCallback() {
-        // console.log("Connected callback");
-
         this.parent = this.parentElement;
-
-        // console.log(this.parent);
 
         if (isEmpty(this.parent)) {
             this.classList.add("ui-ripple");
@@ -138,10 +132,12 @@ class Ripple extends HTMLElement {
 }
 
 class Button extends HTMLButtonElement {
-    constructor() {
+    constructor(r,g,b) {
         super();
 
         this.createElement();
+
+        this.style.setProperty('--ripple-tint', `${r} ${g} ${b}`);
 
         // Create an observer instance linked to the callback function
         const config = { attributes: true, childList: true, subtree: true };
@@ -158,7 +154,7 @@ class Button extends HTMLButtonElement {
 
     addRippleEffect() {
         if (this.querySelector("ui-ripple") !== null) {
-            // console.log(this.querySelector("ui-ripple"))
+            console.log(this.querySelector("ui-ripple"))
             return;
         }
 
@@ -334,7 +330,10 @@ class ContextMenu {
         const menuLabel = document.createTextNode(label);
         menuItem.appendChild(menuLabel);
 
-        menuItem.addEventListener("click", action);
+        menuItem.addEventListener("click", () => {
+            action();
+            this.hide();
+        });
 
         this.container.append(menuItem);
     }

@@ -71,6 +71,17 @@ body {
     transition: 0.3s;
     cursor: pointer;
     position: relative;
+    width: fit-content;
+    display: inline-block;
+}
+
+.pill-list {
+    display: ruby;
+}
+
+.pills-input input {
+    border: none;
+    outline: none;
 }
 
 .popover {
@@ -171,6 +182,15 @@ body {
     display: block;
 }
 
+.btn-text {
+    border: none;
+    background-color: transparent;
+}
+
+.btn-circle {
+    border-radius: 100%;
+}
+
 .btn {
     --ripple-tint: 0, 0, 0;
     display: inline-block;
@@ -194,7 +214,7 @@ body {
 
 .btn-selected {
     background-color: #176b87 !important;
-    color: white;
+    color: white !important;
 }
 
 hr {
@@ -650,6 +670,12 @@ hr {
     margin-bottom: 0.5rem;
     display: flex;
     gap: 0.5rem;
+    width: fit-content;
+    background-color: #99c3d147;
+    padding: 0.25rem;
+    border-radius: 0.5rem;
+    color: #12566d;
+    align-items: center;
 }
 
 .file-tree .folder .file-contents {
@@ -679,4 +705,31 @@ hr {
 
 .context-menu .menu-item:hover {
     background-color: #0001;
+}
+
+.dialog {
+    margin: auto;
+    border: none;
+    border-radius: 1rem;
+    padding: 1rem;
+    width: 600px;
+    max-width: 100%;
+}
+
+.dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.dialog-header {
+    margin-bottom: 1rem;
+}
+
+.dialog-footer {
+    margin-top: 1rem;
+}
+
+
+.dialog-header, .dialog-footer {
+    display: flex;
+    justify-content: space-between;
 }

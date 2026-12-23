@@ -168,6 +168,15 @@ async function fetchCleanAudioFile(audio) {
     });
 }
 
+const mergeById = (arr1, arr2) => {
+    const map = new Map();
+
+    [...arr1, ...arr2].forEach(item => {
+        map.set(item.id, { ...map.get(item.id), ...item });
+    });
+
+    return Array.from(map.values());
+};
 
 /**
  * Fetch all previously saved recordings
@@ -177,15 +186,37 @@ async function fetchCleanAudioFile(audio) {
 async function fetchSavedRecordings() {
     const headers = await csrfHeaders();
 
-    const response = await fetch("/api/songs/all", {
+    const allSongsResponse = await fetch("/api/songs/all", {
         headers: headers
     });
 
-    if (!response.ok) {
+    const mineResponse = await fetch("/api/share/mine", {
+        headers: headers
+    });
+
+    const withMeResponse = await fetch("/api/share/with-me", {
+        headers: headers
+    });
+
+    if (!allSongsResponse.ok) {
         throw new Error("Could not fetch saved recordings");
     }
 
-    return await response.json();
+    if (!mineResponse.ok) {
+        throw new Error("Could not fetch mine");
+    }
+
+    if (!withMeResponse.ok) {
+        throw new Error("Could not fetch shared");
+    }
+
+    const allSongsList = await allSongsResponse.json();
+    const mineList = await mineResponse.json();
+    const withMeList = await withMeResponse.json();
+
+    const sharedList = [...mineList,...withMeList];
+
+    return mergeById(allSongsList, sharedList);
 }
 
 /**

@@ -89,6 +89,37 @@
 </head>
 
 <body>
+    <dialog class="dialog" id="share-dialog">
+        <div class="dialog-header">
+            <h1 class="dialog-title">Share "<span id="share-filename"></span>"</h1>
+            <button type="button" class="btn btn-close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="dialog-body">
+            <div>
+                <label>
+                    <div class="form-control pills-input">
+                        <div class="pill-list" id="share-pill-list">
+
+                        </div>
+                        <input id="share-input"  placeholder="enter a username or email">
+                    </div>
+                </label>
+
+                <input id="share-submit" class="btn" type="submit" value="Share">
+            </div>
+
+            <br>
+
+            <h3>Shared With...</h3>
+
+            <ul id="share-list">
+            </ul>
+        </div>
+        <div class="dialog-footer">
+<!--            <button type="button" class="btn">Close</button>-->
+<!--            <button type="button" class="btn">Save changes</button>-->
+        </div>
+    </dialog>
 
     <header class="app-header">
 
@@ -151,23 +182,6 @@
             <section class="card">
                 <h2>Recording</h2>
 
-                <div class="library-controls">
-                    <label for="librarySelector">Library</label>
-                    <select id="librarySelector" class="form-control" hidden>
-                        <option value="all">All Recordings</option>
-                    </select>
-                    <button type="button" id="createLibraryButton" class="btn">
-                        + Create Library
-                    </button>
-                    <button type="button" id="renameLibraryButton" class="btn" hidden>
-                        Rename Library
-                    </button>
-                    <button type="button" id="deleteLibraryButton" class="btn" hidden>
-                        Delete Library
-                    </button>
-                    <span id="libraryStatus" role="status" aria-live="polite"></span>
-                </div>
-
                 <div id="fileListContainer" hidden>
                     <div>
                         <input class="form-control" type="text" id="searchBox" placeholder="Search recordings" aria-label="Search recordings">
@@ -175,7 +189,29 @@
 
                     <br>
 
-                    <ul id="fileList" class="file-list"></ul>
+                    <div class="library-controls">
+                        <label for="librarySelector" hidden>Library</label>
+                        <select id="librarySelector" class="form-control" hidden>
+                            <option value="all">All Recordings</option>
+                        </select>
+                        <button type="button" id="createLibraryButton" class="btn">
+                            + Create Library
+                        </button>
+                        <button type="button" id="renameLibraryButton" class="btn" hidden>
+                            Rename Library
+                        </button>
+                        <button type="button" id="deleteLibraryButton" class="btn" hidden>
+                            Delete Library
+                        </button>
+                        <span id="libraryStatus" role="status" aria-live="polite"></span>
+                    </div>
+
+                    <br>
+
+                    <div hidden>
+                        <ul id="fileList" class="file-list"></ul>
+
+                    </div>
                 </div>
 
                 <div class="empty-recording" id="recordingInfo">

@@ -56,10 +56,16 @@ class FileManager {
     const chevronIcon = document.createElement("i");
     chevronIcon.className = "fa-solid fa-chevron-right";
 
+    const ellipsisBtn = new Button(0,0,0);
+
+    ellipsisBtn.innerHTML = "<i class=\"fa-solid fa-ellipsis-vertical\"></i>";
+    ellipsisBtn.classList.add("file-btn");
+    ellipsisBtn.classList.add("btn");
+
     libraryToggle.appendChild(chevronIcon);
     libraryToggle.classList.add("btn");
     libraryToggle.classList.add("btn-text");
-    libraryToggle.classList.add("btn-circle");
+    libraryToggle.classList.add("file-btn");
 
     function toggleLibrary(e) {
       e.stopImmediatePropagation();
@@ -78,6 +84,13 @@ class FileManager {
 
     libraryToggle.addEventListener("click", toggleLibrary);
 
+    ellipsisBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      contextMenu.show(e.pageX, e.pageY);
+    });
+
+
+
     libraryNode.classList.add("folder");
     libraryNode.id = libraryId;
 
@@ -95,6 +108,7 @@ class FileManager {
     labelNode.appendChild(libraryToggle);
     labelNode.appendChild(iconNode);
     labelNode.appendChild(labelTitle);
+    labelNode.appendChild(ellipsisBtn);
 
     libraryNode.appendChild(labelNode);
 
@@ -111,14 +125,22 @@ class FileManager {
       e.preventDefault();
     });
 
-    libraryNode.addEventListener("drop", (e) => {
+    libraryNode.addEventListener("drop", async (e) => {
       e.preventDefault();
       const songNode = document.getElementById(e.dataTransfer.getData("text"));
       const songId = songNode.dataset.songId;
 
-      contentsNode.appendChild(songNode);
+      try {
+        await moveRecordingToLibrary(songId, library.id);
+        contentsNode.appendChild(songNode);
 
-      moveRecordingToLibrary(songId, library.id);
+      } catch (error) {
+        removeAnimationOnEnd(labelNode, "shake");
+        console.error(error);
+        new Toaster("Unable to move whalesong.").show();
+      }
+
+
     });
 
     libraryNode.addEventListener("click", function () {
@@ -156,7 +178,7 @@ class FileManager {
     labelNode.addEventListener("contextmenu", function (e) {
       e.preventDefault();
       console.log("contextmenu");
-      contextMenu.show(e.clientX, e.clientY);
+      contextMenu.show(e.pageX, e.pageY);
     });
 
     this.fileTree.appendChild(libraryNode);
@@ -164,24 +186,8 @@ class FileManager {
 
   async openShareDialog(song) {
     const dialogNode = document.getElementById("share-dialog");
-    const shareFilename = document.getElementById("share-filename");
-    const shareList = document.getElementById("share-list");
-    const sharePillList = document.getElementById("share-pill-list");
-    const shareInput = document.getElementById("share-input");
-    const btnClose = document.querySelector(".btn-close");
-    const submitBtn = document.getElementById("share-submit");
 
-    console.log(song);
-
-    submitBtn.disabled = sharePillList.children.length === 0;
-
-    btnClose.addEventListener("click", (e) => {
-      dialogNode.close();
-    });
-
-    dialogNode.addEventListener("close", () => {
-      console.log("Closed with:", dialogNode.returnValue);
-      dialogNode.innerHTML = `
+    dialogNode.innerHTML = `
         <div class="dialog-header">
             <h1 class="dialog-title">Share "<span id="share-filename"></span>"</h1>
             <button type="button" class="btn btn-close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
@@ -197,7 +203,7 @@ class FileManager {
                     </div>
                 </label>
 
-                <input class="btn" type="submit" value="Share">
+                <input id="share-submit" class="btn" type="submit" value="Share">
             </div>
 
             <br>
@@ -207,6 +213,27 @@ class FileManager {
             <ul id="share-list">
             </ul>
         </div>`;
+
+    const shareFilename = document.getElementById("share-filename");
+    const shareList = document.getElementById("share-list");
+    const sharePillList = document.getElementById("share-pill-list");
+    const shareInput = document.getElementById("share-input");
+    const btnClose = document.querySelector(".btn-close");
+    const submitBtn = document.getElementById("share-submit");
+
+    console.log(song);
+
+    console.log(sharePillList);
+
+    submitBtn.disabled = sharePillList.children.length === 0;
+
+    btnClose.addEventListener("click", (e) => {
+      dialogNode.close();
+    });
+
+    dialogNode.addEventListener("close", () => {
+      console.log("Closed with:", dialogNode.returnValue);
+      dialogNode.innerHTML = "";
     });
 
     async function addUser(username) {
@@ -336,6 +363,12 @@ class FileManager {
     const labelNode = document.createElement("div");
     const contentsNode = document.createElement("div");
 
+    const ellipsisBtn = new Button(0,0,0);
+
+    ellipsisBtn.innerHTML = "<i class=\"fa-solid fa-ellipsis-vertical\"></i>";
+    ellipsisBtn.classList.add("file-btn");
+    ellipsisBtn.classList.add("btn");
+
     songNode.draggable = true;
     songNode.dataset.songId = song.metadata.id;
 
@@ -346,6 +379,7 @@ class FileManager {
 
     labelNode.classList.add("file-label");
     labelNode.innerHTML = `${song.metadata.name}`;
+    labelNode.appendChild(ellipsisBtn);
 
     contentsNode.classList.add("file-contents");
     songNode.classList.add("folder");
@@ -380,7 +414,7 @@ class FileManager {
       cleanAudioNode.classList.add("file-label");
 
       if (selectedFile === song.cleanAudioFile) {
-        rawAudioNode.classList.add("btn-selected");
+        cleanAudioNode.classList.add("btn-selected");
       }
 
       cleanAudioNode.innerHTML = "<i class=\"fa-solid fa-music\"></i> Cleaned Audio";
@@ -404,15 +438,24 @@ class FileManager {
     });
 
     contextMenu.addMenuItem({
-      id: 1,
-      icon: "fa-solid fa-copy",
-      label: "Copy Link",
-      action: () => { alert("test") }
+      id: 3,
+      label: "Remove from Library",
+      action: async () => {
+        await removeRecordingFromLibrary(song.metadata.id);
+        renderFileList();
+      }
     });
 
     songNode.addEventListener("contextmenu", function (e) {
       e.preventDefault();
-      contextMenu.show(e.clientX, e.clientY);
+      contextMenu.show(e.pageX, e.pageY);
+    });
+
+    ellipsisBtn.addEventListener("click", (e) => {
+      console.log(e);
+      e.stopPropagation();
+
+      contextMenu.show(e.pageX, e.pageY);
     });
 
     const libraryNode = this.getLibrary(song.metadata.library);

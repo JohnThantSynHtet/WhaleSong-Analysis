@@ -303,7 +303,9 @@ class ContextMenu {
         contextMenuMap.set(this.uuid, this);
 
         document.addEventListener("click", (e) => {
+            console.log("test");
             if (!this.container.contains(e.target)) {
+                console.log("hide!")
                 this.hide();
             }
         });
@@ -354,6 +356,49 @@ class ContextMenu {
     }
 }
 
+class Toaster {
+    constructor(message) {
+        this.container = this.getContainer();
+        this.toaster = document.createElement("div");
+        this.toaster.className = "alert fade-in";
+        this.toaster.innerHTML = message;
+    }
+
+    getContainer() {
+        let container = document.getElementById("ui-toaster-container");
+
+        if (container == null) {
+            container = document.createElement("div");
+            container.id = "ui-toaster-container";
+            container.className = "ui-toaster-container";
+            document.body.appendChild(container);
+        }
+
+        return container;
+    }
+
+    dismiss() {
+        this.toaster.remove();
+    }
+
+    show(duration = 5000) {
+        this.container.appendChild(this.toaster);
+
+        setTimeout(this.dismiss.bind(this), duration);
+    }
+}
+
 const popoverEls = document.querySelectorAll("[data-toggle='popover']");
 
 popoverEls.forEach(popoverButton => handlePopover(popoverButton));
+
+function removeAnimationOnEnd(el, className) {
+    el.classList.add(className);
+
+    function animationFinished(e) {
+        el.classList.remove(className);
+        el.removeEventListener("animationend", animationFinished);
+    }
+
+    el.addEventListener("animationend", animationFinished);
+}
